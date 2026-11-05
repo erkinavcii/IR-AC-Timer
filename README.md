@@ -9,6 +9,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android)](https://developer.android.com)
+[![CI](https://github.com/erkinavcii/IR-AC-Timer/actions/workflows/ci.yml/badge.svg)](https://github.com/erkinavcii/IR-AC-Timer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -60,14 +61,22 @@ Telefon derin uyku (Doze Mode) moduna geçse bile, Android'in `AlarmManager.setE
 | 🕐 **Geri Sayım Modu** | "X dakika/saat sonra kapat" — tek seferlik |
 | ⏰ **Zamanlı (Tekrarlı) Mod** | Her gün belirli bir saatte klima kapatır |
 | 🔁 **Döngü Modu** | Her X dakikada bir sinyal gönderir, opsiyonel başlangıç ve bitiş saati desteğiyle |
-| 📱 **Persistent Bildirim** | Sonsuz döngü aktifken bildirim panelinde görünür uyarı |
+| 📱 **Persistent Bildirim** | Sonsuz döngü aktifken bildirim panelinde görünür uyarı + tek dokunuşla **DURDUR** butonu |
 | 📡 **Çoklu Klima Profili** | LG/Beko/Arçelik, Samsung, Daikin ve özel profiller |
 | ✏️ **Ham IR Kodu Düzenleme** | Her profil için raw μs sinyal dizisi düzenlenebilir |
 | 🧪 **Test Modu** | Kaydetmeden önce sinyali anlık olarak test edin |
-| 🌍 **TR / EN Dil Desteği** | Anlık dil geçişi, yeniden başlatma gerektirmez |
+| 🪄 **Klimamı Bul Sihirbazı** | 10+ marka için 14 kod setini tek tek dener; mod sinyalini doğrulanmış kapatma koduna eşler, aç/kapa (toggle) sinyallerinde uyarır |
+| ⚡ **Profil Bazlı Frekans** | Her profilin taşıyıcı frekansı ayrı ayarlanır (varsayılan 38 kHz; 36/40 kHz markalar için) |
+| 🔁 **3× Yedekli Sinyal** | Zamanlanmış gönderimde sinyal 500 ms arayla 3 kez yollanır — telefon tam hizalı olmasa da klima kaçırmaz |
+| 🏠 **Ana Ekran Widget'ı** | Uygulamayı açmadan "AC KAPAT" + sonraki tetikleme saati |
+| 🎛️ **Hızlı Ayarlar Kutucuğu** | Bildirim panelinden tek dokunuşla kapatma sinyali |
+| 📊 **Kullanım İstatistikleri** | Toplam / son 7 gün gönderim ve tahmini kapalı kalma süresi |
+| 💾 **Profil Yedekleme** | Tüm profilleri JSON olarak panoya dışa aktarın, başka cihaza içe aktarın |
+| 🌍 **TR / EN Dil Desteği** | Anlık dil geçişi; tercih kalıcıdır ve bildirim/widget da aynı dili kullanır |
 | 🔋 **Doze Mode Uyumlu** | `setExactAndAllowWhileIdle` + `RECEIVE_BOOT_COMPLETED` |
 | 🔄 **Yeniden Başlatma Geri Yükleme** | Telefon yeniden başlasa bile aktif görev devam eder |
 | 🌑 **AMOLED Koyu Tema** | Saf siyah arka plan, düşük pil tüketimi |
+| ♿ **Erişilebilirlik** | Ekran okuyucular için buton, seçili ve açık/kapalı durum etiketleri |
 
 ---
 
@@ -75,27 +84,30 @@ Telefon derin uyku (Doze Mode) moduna geçse bile, Android'in `AlarmManager.setE
 
 ```
 Flutter UI (Dart)
+  screens/main_screen.dart ── controllers/ (Profile, Task) ── services/ir_platform_service.dart
       │
       │  MethodChannel  "com.example.ir_ac_timer/ir"
       ▼
 MainActivity.kt
-  ├── scheduleTask()   →  AlarmManager.setExactAndAllowWhileIdle()
-  ├── cancelTask()     →  AlarmManager.cancel() + Bildirim temizleme
-  └── transmitIr()     →  ConsumerIrManager.transmit(38kHz, pattern[])
+  ├── scheduleTask()   →  ScheduleCalculator + AlarmScheduler (setExactAndAllowWhileIdle)
+  ├── cancelTask()     →  TaskManager.cancel() (alarm + görev + bildirim)
+  └── transmitIr()     →  IrTransmitter.transmit(profil frekansı, pattern[])
 
 AlarmManager (System)
       │ Doze Mode'da bile tetiklenir
       ▼
 AlarmReceiver.kt (BroadcastReceiver)
-  ├── ConsumerIrManager.transmit() → IR sinyali gönder
-  ├── mode == "countdown"  → SharedPreferences temizle
+  ├── IrTransmitter.transmitBurst() → 3× yedekli IR sinyali (+ başarılıysa istatistik)
+  ├── mode == "countdown"  → Görevi temizle
   ├── mode == "recurring"  → Ertesi güne yeniden planla
   └── mode == "cycle"
         ├── endEpoch == 0   → Süresiz: yeniden planla + bildirim güncelle
         └── endEpoch > now  → Zaman doldu: temizle + bildirim kapat
 
-BootReceiver.kt (BOOT_COMPLETED)
-  └── SharedPreferences'tan görevi oku → AlarmManager'a geri yükle
+BootReceiver.kt (BOOT_COMPLETED)          → Görevi geri yükle
+StopTaskReceiver.kt (bildirim DURDUR)      → TaskManager.cancel()
+AcTimerWidgetProvider + TransmitNowReceiver → Widget: anında kapat + sonraki saat
+AcOffTileService (Hızlı Ayarlar)           → QuickTransmit: anında kapat
 ```
 
 ---
@@ -116,6 +128,16 @@ flutter pub get
 flutter build apk --debug   # Çıktı: build/app/outputs/flutter-apk/app-debug.apk
 ```
 
+**Testler:**
+```bash
+flutter analyze && flutter test                  # Dart birim + widget testleri
+cd android && ./gradlew :app:testDebugUnitTest   # Kotlin zamanlama testleri (ilk flutter build'den sonra)
+```
+
+**Release imzalama:** `android/key.properties` dosyası (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) varsa release derlemesi kendi anahtarınızla imzalanır; yoksa debug anahtarına düşer. Bu dosya git'e eklenmez.
+
+Her push'ta GitHub Actions (`.github/workflows/ci.yml`) biçim kontrolü, analiz, tüm testler ve debug APK derlemesi yapar; APK, çalıştırmanın *Artifacts* bölümünden indirilebilir.
+
 ---
 
 ## Zamanlama Modları
@@ -135,7 +157,7 @@ Belirli aralıklarla (örn: her 30 dakikada bir) tekrarlayan sinyaller gönderir
 
 ## Klima Profilleri (IR Kodları)
 
-Uygulama mikrosaniye (`μs`) cinsinden ham IR dizileri (raw pattern) kullanır. 38 kHz taşıyıcı frekansıyla iletilir.
+Uygulama mikrosaniye (`μs`) cinsinden ham IR dizileri (raw pattern) kullanır. Taşıyıcı frekansı profil başına ayarlanır (varsayılan 38 kHz). Profillerinizi **Dışa Aktar** ile JSON olarak yedekleyebilirsiniz.
 * **Dahili Profiller:** LG / Beko / Arçelik, Samsung, Daikin, Dummy/Test.
 * **Özel Profil Ekleme:** [IRDB](https://github.com/probonopd/irdb) veya benzeri kaynaklardan bulduğunuz raw μs değerlerini virgülle ayırarak (örn: `9000, 4500, 560, 560...`) yeni profil olarak ekleyebilirsiniz.
 
@@ -218,14 +240,22 @@ Even if your phone enters deep Doze Mode, Android's native `AlarmManager.setExac
 | 🕐 **Countdown Mode** | "Turn off after X minutes/hours" — one-time execution |
 | ⏰ **Scheduled Mode** | Shuts off the AC daily at a specific clock time |
 | 🔁 **Cycle Mode** | Sends IR signals every X minutes, with optional start and end times |
-| 📱 **Persistent Notification** | Displays an ongoing warning in the status bar during indefinite cycles |
+| 📱 **Persistent Notification** | Ongoing notification during indefinite cycles, with a one-tap **STOP** action |
 | 📡 **Multi-Brand Profiles** | Built-in presets for LG/Beko/Arçelik, Samsung, Daikin, and custom profiles |
 | ✏️ **Raw IR Code Editor** | Edit and store raw μs timing patterns for any AC model |
 | 🧪 **Test Transmission** | Instantly test IR codes before saving |
-| 🌍 **TR / EN Localization** | Instant bilingual UI switching without restarting the app |
+| 🪄 **Find My AC Wizard** | Steps through 14 code sets across 10+ brands; maps confirmed mode signals to a verified OFF code and warns about power-toggle codes |
+| ⚡ **Per-Profile Carrier Frequency** | Each profile has its own carrier (default 38 kHz; 36/40 kHz for brands that need it) |
+| 🔁 **3× Redundant Burst** | Scheduled fires send the signal 3 times, 500 ms apart, so a slightly misaimed phone still gets through |
+| 🏠 **Home-Screen Widget** | "AC OFF" button plus the next trigger time, without opening the app |
+| 🎛️ **Quick Settings Tile** | One-tap OFF signal from the notification shade |
+| 📊 **Usage Statistics** | Total / last-7-days signals and an estimated time-off figure |
+| 💾 **Profile Backup** | Export all profiles as JSON to the clipboard and import them on another device |
+| 🌍 **TR / EN Localization** | Instant switching; the choice persists and the notification/widget follow it |
 | 🔋 **Doze Mode Compatible** | Uses `setExactAndAllowWhileIdle` + `RECEIVE_BOOT_COMPLETED` |
 | 🔄 **Reboot Recovery** | Active tasks are restored seamlessly after device reboot |
 | 🌑 **AMOLED Dark Theme** | Pure black background for minimum battery consumption |
+| ♿ **Accessibility** | Button, selected and expanded semantics for screen readers |
 
 ---
 
@@ -233,27 +263,30 @@ Even if your phone enters deep Doze Mode, Android's native `AlarmManager.setExac
 
 ```
 Flutter UI (Dart)
+  screens/main_screen.dart ── controllers/ (Profile, Task) ── services/ir_platform_service.dart
       │
       │  MethodChannel  "com.example.ir_ac_timer/ir"
       ▼
 MainActivity.kt
-  ├── scheduleTask()   →  AlarmManager.setExactAndAllowWhileIdle()
-  ├── cancelTask()     →  AlarmManager.cancel() + Clear notification
-  └── transmitIr()     →  ConsumerIrManager.transmit(38kHz, pattern[])
+  ├── scheduleTask()   →  ScheduleCalculator + AlarmScheduler (setExactAndAllowWhileIdle)
+  ├── cancelTask()     →  TaskManager.cancel() (alarm + task + notification)
+  └── transmitIr()     →  IrTransmitter.transmit(profile carrier, pattern[])
 
 AlarmManager (System)
       │ Fires reliably even in Doze Mode
       ▼
 AlarmReceiver.kt (BroadcastReceiver)
-  ├── ConsumerIrManager.transmit() → Transmit IR signal
-  ├── mode == "countdown"  → Clear SharedPreferences
+  ├── IrTransmitter.transmitBurst() → 3× redundant IR burst (+ stat on success)
+  ├── mode == "countdown"  → Clear the task
   ├── mode == "recurring"  → Reschedule for the next day
   └── mode == "cycle"
         ├── endEpoch == 0   → Indefinite: reschedule + update notification
         └── endEpoch > now  → Expired: clear task + dismiss notification
 
-BootReceiver.kt (BOOT_COMPLETED)
-  └── Read task from SharedPreferences → Restore in AlarmManager
+BootReceiver.kt (BOOT_COMPLETED)          → Restore the task
+StopTaskReceiver.kt (notification STOP)   → TaskManager.cancel()
+AcTimerWidgetProvider + TransmitNowReceiver → Widget: send OFF now + next time
+AcOffTileService (Quick Settings)         → QuickTransmit: send OFF now
 ```
 
 ---
@@ -274,6 +307,16 @@ flutter pub get
 flutter build apk --debug   # Output: build/app/outputs/flutter-apk/app-debug.apk
 ```
 
+**Tests:**
+```bash
+flutter analyze && flutter test                  # Dart unit + widget tests
+cd android && ./gradlew :app:testDebugUnitTest   # Kotlin scheduling tests (after the first flutter build)
+```
+
+**Release signing:** if `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) exists, release builds are signed with your key; otherwise they fall back to the debug key. The file is gitignored.
+
+On every push, GitHub Actions (`.github/workflows/ci.yml`) checks formatting, analyzes, runs all tests and builds a debug APK, downloadable from the run's *Artifacts*.
+
 ---
 
 ## Scheduling Modes
@@ -293,7 +336,7 @@ Transmits repeating IR signals at regular intervals (e.g., every 30 minutes).
 
 ## AC Profiles (IR Codes)
 
-The app communicates using raw IR microsecond (`μs`) timing patterns over a 38 kHz carrier frequency.
+The app communicates using raw IR microsecond (`μs`) timing patterns. The carrier frequency is set per profile (default 38 kHz). Use **Export** to back up your profiles as JSON.
 * **Built-in Presets:** LG / Beko / Arçelik, Samsung, Daikin, Dummy/Test.
 * **Adding Custom Profiles:** Find your AC's raw timing sequence from databases like [IRDB](https://github.com/probonopd/irdb), format as comma-separated integers (e.g., `9000, 4500, 560, 560...`), and save under **AC Profiles → Add New Profile**.
 
