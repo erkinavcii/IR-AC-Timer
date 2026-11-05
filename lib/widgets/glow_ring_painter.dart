@@ -33,7 +33,7 @@ class GlowRingPainter extends CustomPainter {
     // Glow
     final glowPaint =
         Paint()
-          ..color = color.withOpacity(glowIntensity)
+          ..color = color.withValues(alpha: glowIntensity)
           ..style = PaintingStyle.stroke
           ..strokeWidth = strokeWidth + 8
           ..strokeCap = StrokeCap.round
@@ -54,7 +54,7 @@ class GlowRingPainter extends CustomPainter {
           ..shader = SweepGradient(
             startAngle: -math.pi / 2,
             endAngle: -math.pi / 2 + sweepAngle,
-            colors: [color, color.withOpacity(0.6), color],
+            colors: [color, color.withValues(alpha: 0.6), color],
             stops: const [0.0, 0.5, 1.0],
             transform: const GradientRotation(-math.pi / 2),
           ).createShader(Rect.fromCircle(center: center, radius: radius))

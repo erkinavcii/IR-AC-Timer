@@ -100,7 +100,9 @@ class _SplashScreenState extends State<SplashScreen>
                               borderRadius: BorderRadius.circular(28),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.accent.withOpacity(0.4),
+                                  color: AppColors.accent.withValues(
+                                    alpha: 0.4,
+                                  ),
                                   blurRadius: 24,
                                   spreadRadius: 2,
                                 ),
@@ -183,7 +185,7 @@ class _SplashPulsePainter extends CustomPainter {
 
     final paint =
         Paint()
-          ..color = color.withOpacity(0.3 * fade)
+          ..color = color.withValues(alpha: 0.3 * fade)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3.0;
 

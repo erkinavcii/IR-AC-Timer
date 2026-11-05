@@ -127,6 +127,11 @@ class AppStrings {
     'testSignal': {'tr': 'SİNYALİ TEST ET', 'en': 'TEST SIGNAL'},
     'addProfile': {'tr': 'Yeni Profil Ekle', 'en': 'Add New Profile'},
     'editProfile': {'tr': 'Profili Düzenle', 'en': 'Edit Profile'},
+    'deleteProfile': {'tr': 'Profili Sil', 'en': 'Delete Profile'},
+    'languageToggle': {
+      'tr': 'Dili değiştir (şu an Türkçe)',
+      'en': 'Change language (currently English)',
+    },
     'profileName': {'tr': 'Profil Adı', 'en': 'Profile Name'},
     'profileNameHint': {
       'tr': 'Örn: Yatak Odası Vestel',

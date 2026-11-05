@@ -81,9 +81,9 @@ class StatusRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: color.withOpacity(0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Text(
             value,
@@ -98,8 +98,12 @@ class StatusRow extends StatelessWidget {
       ],
     );
     return Expanded(
-      child:
-          onTap != null ? GestureDetector(onTap: onTap, child: child) : child,
+      child: Semantics(
+        container: true,
+        button: onTap != null,
+        child:
+            onTap != null ? GestureDetector(onTap: onTap, child: child) : child,
+      ),
     );
   }
 

@@ -13,9 +13,9 @@ class XiaomiCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.warning.withOpacity(0.04),
+        color: AppColors.warning.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.warning.withOpacity(0.15)),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,7 +32,7 @@ class XiaomiCard extends StatelessWidget {
                 AppStrings.get('xiaomiWarning'),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.warning.withOpacity(0.9),
+                  color: AppColors.warning.withValues(alpha: 0.9),
                   fontSize: 12,
                 ),
               ),
@@ -48,33 +48,39 @@ class XiaomiCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          GestureDetector(
-            onTap: onOpenAutostart,
-            child: Container(
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.warning.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.warning.withOpacity(0.3)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.settings_rounded,
-                    size: 14,
-                    color: AppColors.warning,
+          Semantics(
+            container: true,
+            button: true,
+            child: GestureDetector(
+              onTap: onOpenAutostart,
+              child: Container(
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.warning.withValues(alpha: 0.3),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppStrings.get('openAutostart'),
-                    style: TextStyle(
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.settings_rounded,
+                      size: 14,
                       color: AppColors.warning,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      AppStrings.get('openAutostart'),
+                      style: TextStyle(
+                        color: AppColors.warning,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

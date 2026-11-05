@@ -31,10 +31,10 @@ class ActiveTaskView extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.accent.withOpacity(0.15)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.15)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.05),
+            color: AppColors.accent.withValues(alpha: 0.05),
             blurRadius: 30,
             spreadRadius: 5,
           ),

@@ -42,8 +42,9 @@ class _ProfilesSectionState extends State<ProfilesSection> {
 
   Future<void> _delete(DeviceProfile profile) async {
     final errorKey = await _profiles.delete(profile);
-    if (errorKey != null)
+    if (errorKey != null) {
       widget.onSnack(AppStrings.get(errorKey), AppColors.warning);
+    }
   }
 
   @override
@@ -61,57 +62,62 @@ class _ProfilesSectionState extends State<ProfilesSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GestureDetector(
-                onTap: () => setState(() => _showProfiles = !_showProfiles),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(10),
+              Semantics(
+                container: true,
+                button: true,
+                expanded: _showProfiles,
+                child: GestureDetector(
+                  onTap: () => setState(() => _showProfiles = !_showProfiles),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.devices_other_rounded,
+                            color: AppColors.accent,
+                            size: 18,
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.devices_other_rounded,
-                          color: AppColors.accent,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppStrings.get('irManagement'),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            if (selected != null)
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                selected.name,
+                                AppStrings.get('irManagement'),
                                 style: const TextStyle(
-                                  color: AppColors.textDim,
-                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                          ],
+                              if (selected != null)
+                                Text(
+                                  selected.name,
+                                  style: const TextStyle(
+                                    color: AppColors.textDim,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      AnimatedRotation(
-                        turns: _showProfiles ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: const Icon(
-                          Icons.expand_more,
-                          color: AppColors.textDim,
+                        AnimatedRotation(
+                          turns: _showProfiles ? 0.5 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: const Icon(
+                            Icons.expand_more,
+                            color: AppColors.textDim,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -167,11 +173,24 @@ class _ProfilesSectionState extends State<ProfilesSection> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          _iconBtn(Icons.edit_outlined, _showEditProfileDialog),
-                          _iconBtn(Icons.add_rounded, _showAddProfileDialog),
-                          _iconBtn(Icons.delete_outline, () {
-                            if (selected != null) _delete(selected);
-                          }, color: AppColors.danger),
+                          _iconBtn(
+                            Icons.edit_outlined,
+                            AppStrings.get('editProfile'),
+                            _showEditProfileDialog,
+                          ),
+                          _iconBtn(
+                            Icons.add_rounded,
+                            AppStrings.get('addProfile'),
+                            _showAddProfileDialog,
+                          ),
+                          _iconBtn(
+                            Icons.delete_outline,
+                            AppStrings.get('deleteProfile'),
+                            () {
+                              if (selected != null) _delete(selected);
+                            },
+                            color: AppColors.danger,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -415,20 +434,30 @@ class _ProfilesSectionState extends State<ProfilesSection> {
 
   Widget _iconBtn(
     IconData icon,
+    String label,
     VoidCallback onTap, {
     Color color = AppColors.textSecondary,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(left: 4),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.cardBorder),
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            margin: const EdgeInsets.only(left: 4),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
         ),
-        child: Icon(icon, size: 18, color: color),
       ),
     );
   }
@@ -516,8 +545,9 @@ class _ProfilesSectionState extends State<ProfilesSection> {
                     p,
                     frequency: freq,
                   );
-                  if (errorKey != null)
+                  if (errorKey != null) {
                     widget.onSnack(AppStrings.get(errorKey), AppColors.warning);
+                  }
                 },
                 child: Text(AppStrings.get('add')),
               ),

@@ -104,43 +104,50 @@ class _SetupViewState extends State<SetupView> {
   Widget _modeTab(String mode, IconData icon, String label) {
     final sel = _selectedMode == mode;
     return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedMode = mode),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: sel ? AppColors.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
-            border:
-                sel
-                    ? Border.all(color: AppColors.accent.withOpacity(0.2))
-                    : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: sel ? AppColors.accent : AppColors.textDim,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: sel ? AppColors.textPrimary : AppColors.textDim,
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: sel,
+        child: GestureDetector(
+          onTap: () => setState(() => _selectedMode = mode),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: sel ? AppColors.surface : Colors.transparent,
+              borderRadius: BorderRadius.circular(11),
+              border:
+                  sel
+                      ? Border.all(
+                        color: AppColors.accent.withValues(alpha: 0.2),
+                      )
+                      : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: sel ? AppColors.accent : AppColors.textDim,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: sel ? AppColors.textPrimary : AppColors.textDim,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -221,29 +228,37 @@ class _SetupViewState extends State<SetupView> {
 
   Widget _presetChip(String label, int h, int m) {
     final sel = _selectedHour == h && _selectedMinute == m;
-    return GestureDetector(
-      onTap:
-          () => setState(() {
-            _selectedHour = h;
-            _selectedMinute = m;
-          }),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: sel ? AppColors.accent.withOpacity(0.15) : AppColors.card,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
+    return Semantics(
+      container: true,
+      button: true,
+      selected: sel,
+      child: GestureDetector(
+        onTap:
+            () => setState(() {
+              _selectedHour = h;
+              _selectedMinute = m;
+            }),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
             color:
-                sel ? AppColors.accent.withOpacity(0.5) : AppColors.cardBorder,
+                sel ? AppColors.accent.withValues(alpha: 0.15) : AppColors.card,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  sel
+                      ? AppColors.accent.withValues(alpha: 0.5)
+                      : AppColors.cardBorder,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: sel ? AppColors.accent : AppColors.textSecondary,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: sel ? AppColors.accent : AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
           ),
         ),
       ),
@@ -405,7 +420,9 @@ class _SetupViewState extends State<SetupView> {
               decoration: BoxDecoration(
                 color: AppColors.card,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.accent.withOpacity(0.3)),
+                border: Border.all(
+                  color: AppColors.accent.withValues(alpha: 0.3),
+                ),
               ),
               child: Column(
                 children: [
@@ -499,7 +516,7 @@ class _SetupViewState extends State<SetupView> {
             Switch(
               value: _cycleHasStartTime,
               onChanged: (v) => setState(() => _cycleHasStartTime = v),
-              activeColor: AppColors.accent,
+              activeThumbColor: AppColors.accent,
               inactiveTrackColor: AppColors.cardBorder,
             ),
           ],
@@ -579,7 +596,7 @@ class _SetupViewState extends State<SetupView> {
             Switch(
               value: _cycleHasEndTime,
               onChanged: (v) => setState(() => _cycleHasEndTime = v),
-              activeColor: AppColors.accent,
+              activeThumbColor: AppColors.accent,
               inactiveTrackColor: AppColors.cardBorder,
             ),
           ],
@@ -647,25 +664,33 @@ class _SetupViewState extends State<SetupView> {
 
   Widget _cycleChip(String label, int minutes) {
     final sel = _cycleIntervalMinutes == minutes;
-    return GestureDetector(
-      onTap: () => setState(() => _cycleIntervalMinutes = minutes),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: sel ? AppColors.accent.withOpacity(0.15) : AppColors.card,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
+    return Semantics(
+      container: true,
+      button: true,
+      selected: sel,
+      child: GestureDetector(
+        onTap: () => setState(() => _cycleIntervalMinutes = minutes),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
             color:
-                sel ? AppColors.accent.withOpacity(0.5) : AppColors.cardBorder,
+                sel ? AppColors.accent.withValues(alpha: 0.15) : AppColors.card,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  sel
+                      ? AppColors.accent.withValues(alpha: 0.5)
+                      : AppColors.cardBorder,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: sel ? AppColors.accent : AppColors.textSecondary,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: sel ? AppColors.accent : AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
           ),
         ),
       ),

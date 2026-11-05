@@ -5,7 +5,6 @@ import '../controllers/task_controller.dart';
 import '../l10n/app_strings.dart';
 import '../main.dart';
 import '../services/ir_platform_service.dart';
-import '../theme/app_colors.dart';
 import '../utils/ir_pattern.dart';
 import '../utils/wizard_off_mapping.dart';
 import '../widgets/active_task_view.dart';
@@ -159,8 +158,9 @@ class _MainScreenState extends State<MainScreen>
       _service.requestIgnoreBatteryOptimizations();
   Future<void> _openAutostart() async {
     final ok = await _service.openAutostartSettings();
-    if (!ok && mounted)
+    if (!ok && mounted) {
       _snack(AppStrings.get('autostartFail'), AppColors.warning);
+    }
   }
 
   // ── Wizard callbacks ──────────────────────────────────────
@@ -282,7 +282,10 @@ class _MainScreenState extends State<MainScreen>
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: _taskController,
+          // Also rebuild on language change: this screen is a const route, so
+          // MyApp's rebuild alone does not reach it (text would otherwise only
+          // update on the next 5s status poll).
+          listenable: Listenable.merge([_taskController, MyApp.langNotifier]),
           builder: (context, _) {
             final activeTask = _taskController.activeTask;
             return SingleChildScrollView(
@@ -372,8 +375,8 @@ class _MainScreenState extends State<MainScreen>
                   gradient: AppColors.accentGradient,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accent.withOpacity(
-                        0.3 * _pulseAnimation.value,
+                      color: AppColors.accent.withValues(
+                        alpha: 0.3 * _pulseAnimation.value,
                       ),
                       blurRadius: 16,
                       spreadRadius: 2,
@@ -417,36 +420,42 @@ class _MainScreenState extends State<MainScreen>
           ),
         ),
         // Language toggle
-        GestureDetector(
-          onTap: () {
-            final next = AppStrings.isTr ? 'en' : 'tr';
-            MyApp.langNotifier.value = next;
-            _service.setLanguage(next);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppStrings.isTr ? '🇹🇷' : '🇬🇧',
-                  style: const TextStyle(fontSize: 14),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  AppStrings.isTr ? 'TR' : 'EN',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
+        Semantics(
+          container: true,
+          button: true,
+          label: AppStrings.get('languageToggle'),
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: () {
+              final next = AppStrings.isTr ? 'en' : 'tr';
+              MyApp.langNotifier.value = next;
+              _service.setLanguage(next);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    AppStrings.isTr ? '🇹🇷' : '🇬🇧',
+                    style: const TextStyle(fontSize: 14),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    AppStrings.isTr ? 'TR' : 'EN',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
