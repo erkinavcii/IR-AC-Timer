@@ -62,9 +62,14 @@ DeviceProfile? _validProfile(dynamic raw) {
   if (validated == null) return null;
 
   final freqRaw = raw['frequency'];
-  final frequency = freqRaw is int && freqRaw >= kMinCarrierHz && freqRaw <= kMaxCarrierHz
-      ? freqRaw
-      : kDefaultCarrierHz;
+  final frequency =
+      freqRaw is int && freqRaw >= kMinCarrierHz && freqRaw <= kMaxCarrierHz
+          ? freqRaw
+          : kDefaultCarrierHz;
 
-  return DeviceProfile(name: name.trim(), pattern: validated, frequency: frequency);
+  return DeviceProfile(
+    name: name.trim(),
+    pattern: validated,
+    frequency: frequency,
+  );
 }

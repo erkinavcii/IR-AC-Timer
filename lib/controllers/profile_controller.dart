@@ -48,8 +48,7 @@ class ProfileController extends ChangeNotifier {
   }
 
   /// Pattern currently in the text field, or null (invalid input).
-  List<int>? parseCurrentPattern() =>
-      tryParseIrPattern(patternController.text);
+  List<int>? parseCurrentPattern() => tryParseIrPattern(patternController.text);
 
   /// Carrier frequency of the selected profile (default if none selected).
   int get currentFrequency => selectedProfile?.frequency ?? kDefaultCarrierHz;
@@ -61,27 +60,46 @@ class ProfileController extends ChangeNotifier {
     await _service.saveSelectedProfileName(p.name);
   }
 
-  Future<String?> add(String name, List<int> pattern,
-      {int frequency = kDefaultCarrierHz}) async {
+  Future<String?> add(
+    String name,
+    List<int> pattern, {
+    int frequency = kDefaultCarrierHz,
+  }) async {
     if (name.isEmpty) return null;
     if (profiles.any((p) => p.name.toLowerCase() == name.toLowerCase())) {
       return 'profileExists';
     }
-    final np = DeviceProfile(name: name, pattern: pattern, frequency: frequency);
+    final np = DeviceProfile(
+      name: name,
+      pattern: pattern,
+      frequency: frequency,
+    );
     profiles = List.from(profiles)..add(np);
     await _service.saveProfiles(profiles);
     await select(np);
     return null;
   }
 
-  Future<void> edit(DeviceProfile old, String newName, List<int> newPattern,
-      {int frequency = kDefaultCarrierHz}) async {
+  Future<void> edit(
+    DeviceProfile old,
+    String newName,
+    List<int> newPattern, {
+    int frequency = kDefaultCarrierHz,
+  }) async {
     if (newName.isEmpty) return;
-    profiles = profiles
-        .map((p) => p.name == old.name
-            ? DeviceProfile(name: newName, pattern: newPattern, frequency: frequency)
-            : p)
-        .toList();
+    profiles =
+        profiles
+            .map(
+              (p) =>
+                  p.name == old.name
+                      ? DeviceProfile(
+                        name: newName,
+                        pattern: newPattern,
+                        frequency: frequency,
+                      )
+                      : p,
+            )
+            .toList();
     await _service.saveProfiles(profiles);
     await select(profiles.firstWhere((p) => p.name == newName));
   }
@@ -111,7 +129,9 @@ class ProfileController extends ChangeNotifier {
   Future<int> importProfiles(List<DeviceProfile> imported) async {
     final updated = List<DeviceProfile>.from(profiles);
     for (final p in imported) {
-      final i = updated.indexWhere((e) => e.name.toLowerCase() == p.name.toLowerCase());
+      final i = updated.indexWhere(
+        (e) => e.name.toLowerCase() == p.name.toLowerCase(),
+      );
       if (i != -1) {
         updated[i] = p;
       } else {
@@ -133,12 +153,16 @@ class ProfileController extends ChangeNotifier {
   /// When replacing, the existing profile's carrier frequency is kept so a
   /// user-tuned value (e.g. 36 kHz) is not silently reset to the default.
   Future<void> upsert(String name, List<int> pattern) async {
-    final index =
-        profiles.indexWhere((p) => p.name.toLowerCase() == name.toLowerCase());
+    final index = profiles.indexWhere(
+      (p) => p.name.toLowerCase() == name.toLowerCase(),
+    );
     final frequency =
         index != -1 ? profiles[index].frequency : kDefaultCarrierHz;
-    final target =
-        DeviceProfile(name: name, pattern: pattern, frequency: frequency);
+    final target = DeviceProfile(
+      name: name,
+      pattern: pattern,
+      frequency: frequency,
+    );
     final updated = List<DeviceProfile>.from(profiles);
     if (index != -1) {
       updated[index] = target;

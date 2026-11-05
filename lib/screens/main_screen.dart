@@ -104,8 +104,11 @@ class _MainScreenState extends State<MainScreen>
       return;
     }
     try {
-      final ok = await _taskController.schedule(data, pattern,
-          frequency: _profileController.currentFrequency);
+      final ok = await _taskController.schedule(
+        data,
+        pattern,
+        frequency: _profileController.currentFrequency,
+      );
       if (ok) {
         final successMsg = switch (data.mode) {
           'recurring' => AppStrings.get('alarmSetOk'),
@@ -140,19 +143,24 @@ class _MainScreenState extends State<MainScreen>
   Future<void> _transmitWithFeedback(List<int> pattern, int frequency) async {
     try {
       final ok = await _taskController.transmit(pattern, frequency: frequency);
-      _snack(ok ? AppStrings.get('testSent') : AppStrings.get('testFailed'),
-          ok ? AppColors.success : AppColors.danger);
+      _snack(
+        ok ? AppStrings.get('testSent') : AppStrings.get('testFailed'),
+        ok ? AppColors.success : AppColors.danger,
+      );
     } catch (e) {
       _snack('Error: $e', AppColors.danger);
     }
   }
 
   Future<void> _requestExactAlarm() => _service.requestExactAlarmPermission();
-  Future<void> _openNotificationSettings() => _service.openNotificationSettings();
-  Future<void> _requestIgnoreBattery() => _service.requestIgnoreBatteryOptimizations();
+  Future<void> _openNotificationSettings() =>
+      _service.openNotificationSettings();
+  Future<void> _requestIgnoreBattery() =>
+      _service.requestIgnoreBatteryOptimizations();
   Future<void> _openAutostart() async {
     final ok = await _service.openAutostartSettings();
-    if (!ok && mounted) _snack(AppStrings.get('autostartFail'), AppColors.warning);
+    if (!ok && mounted)
+      _snack(AppStrings.get('autostartFail'), AppColors.warning);
   }
 
   // ── Wizard callbacks ──────────────────────────────────────
@@ -165,8 +173,10 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _saveWizardResult(Map<String, String> set) async {
-    final resolution = resolveWizardSave(set,
-        offProfileSuffix: AppStrings.get('wizardOffSuffix'));
+    final resolution = resolveWizardSave(
+      set,
+      offProfileSuffix: AppStrings.get('wizardOffSuffix'),
+    );
 
     if (resolution.kind == WizardSaveKind.missingOff) {
       _showInfoDialog(
@@ -197,7 +207,10 @@ class _MainScreenState extends State<MainScreen>
         titleColor: AppColors.warning,
       );
     } else {
-      _snack('${AppStrings.get("wizardSaved")} ${resolution.profileName}', AppColors.success);
+      _snack(
+        '${AppStrings.get("wizardSaved")} ${resolution.profileName}',
+        AppColors.success,
+      );
     }
   }
 
@@ -210,31 +223,57 @@ class _MainScreenState extends State<MainScreen>
     if (!mounted) return;
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(AppStrings.get(titleKey), style: TextStyle(color: titleColor, fontWeight: FontWeight.bold)),
-        content: Text(AppStrings.get(bodyKey), style: const TextStyle(color: AppColors.textPrimary, height: 1.4)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppStrings.get(buttonKey), style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold)),
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Text(
+              AppStrings.get(titleKey),
+              style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
+            ),
+            content: Text(
+              AppStrings.get(bodyKey),
+              style: const TextStyle(color: AppColors.textPrimary, height: 1.4),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  AppStrings.get(buttonKey),
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
   void _snack(String msg, Color color) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Row(children: [
-        Container(width: 4, height: 20, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
-        const SizedBox(width: 12),
-        Expanded(child: Text(msg, style: const TextStyle(fontSize: 13))),
-      ]),
-      duration: const Duration(seconds: 2),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 20,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(msg, style: const TextStyle(fontSize: 13))),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   // ── BUILD ─────────────────────────────────────────────────
@@ -257,11 +296,13 @@ class _MainScreenState extends State<MainScreen>
                   StatusRow(
                     hasIr: _taskController.hasIr,
                     exactAlarmGranted: _taskController.exactAlarmGranted,
-                    batteryOptimizationIgnored: _taskController.batteryOptimizationIgnored,
+                    batteryOptimizationIgnored:
+                        _taskController.batteryOptimizationIgnored,
                     onRequestExactAlarm: _requestExactAlarm,
                     onRequestIgnoreBattery: _requestIgnoreBattery,
                   ),
-                  if (_taskController.loaded && !_taskController.postNotificationsGranted) ...[
+                  if (_taskController.loaded &&
+                      !_taskController.postNotificationsGranted) ...[
                     const SizedBox(height: 12),
                     _NotificationWarning(onTap: _openNotificationSettings),
                   ],
@@ -270,16 +311,21 @@ class _MainScreenState extends State<MainScreen>
                     duration: const Duration(milliseconds: 400),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
-                    child: activeTask != null
-                        ? ActiveTaskView(
-                            key: const ValueKey('active'),
-                            task: activeTask,
-                            timeRemainingStr: _taskController.timeRemainingStr,
-                            progress: _taskController.countdownProgress,
-                            pulseAnimation: _pulseAnimation,
-                            onCancel: _cancelActiveTask,
-                          )
-                        : SetupView(key: const ValueKey('setup'), onStart: _startTimer),
+                    child:
+                        activeTask != null
+                            ? ActiveTaskView(
+                              key: const ValueKey('active'),
+                              task: activeTask,
+                              timeRemainingStr:
+                                  _taskController.timeRemainingStr,
+                              progress: _taskController.countdownProgress,
+                              pulseAnimation: _pulseAnimation,
+                              onCancel: _cancelActiveTask,
+                            )
+                            : SetupView(
+                              key: const ValueKey('setup'),
+                              onStart: _startTimer,
+                            ),
                   ),
                   const SizedBox(height: 24),
                   ProfilesSection(
@@ -288,7 +334,11 @@ class _MainScreenState extends State<MainScreen>
                     onSnack: _snack,
                   ),
                   const SizedBox(height: 16),
-                  StatsSection(service: _service, onSnack: _snack, refreshSignal: _statsRefresh),
+                  StatsSection(
+                    service: _service,
+                    onSnack: _snack,
+                    refreshSignal: _statsRefresh,
+                  ),
                   const SizedBox(height: 16),
                   if (activeTask == null) ...[
                     FindMyAcCard(
@@ -313,16 +363,29 @@ class _MainScreenState extends State<MainScreen>
       children: [
         AnimatedBuilder(
           animation: _pulseAnimation,
-          builder: (_, __) => Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.accentGradient,
-              boxShadow: [BoxShadow(color: AppColors.accent.withOpacity(0.3 * _pulseAnimation.value), blurRadius: 16, spreadRadius: 2)],
-            ),
-            child: const Icon(Icons.ac_unit_rounded, color: Colors.white, size: 22),
-          ),
+          builder:
+              (_, __) => Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppColors.accentGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accent.withOpacity(
+                        0.3 * _pulseAnimation.value,
+                      ),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.ac_unit_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -330,10 +393,26 @@ class _MainScreenState extends State<MainScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ShaderMask(
-                shaderCallback: (bounds) => AppColors.accentGradient.createShader(bounds),
-                child: Text(AppStrings.get('appTitle'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3, color: Colors.white)),
+                shaderCallback:
+                    (bounds) => AppColors.accentGradient.createShader(bounds),
+                child: Text(
+                  AppStrings.get('appTitle'),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 3,
+                    color: Colors.white,
+                  ),
+                ),
               ),
-              Text(AppStrings.get('appSubtitle'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, letterSpacing: 0.5)),
+              Text(
+                AppStrings.get('appSubtitle'),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  letterSpacing: 0.5,
+                ),
+              ),
             ],
           ),
         ),
@@ -351,11 +430,24 @@ class _MainScreenState extends State<MainScreen>
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(AppStrings.isTr ? '🇹🇷' : '🇬🇧', style: const TextStyle(fontSize: 14)),
-              const SizedBox(width: 4),
-              Text(AppStrings.isTr ? 'TR' : 'EN', style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppStrings.isTr ? '🇹🇷' : '🇬🇧',
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  AppStrings.isTr ? 'TR' : 'EN',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -374,7 +466,8 @@ class _NotificationWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${AppStrings.get('notifications')}: ${AppStrings.get('grantPerm')}',
+      label:
+          '${AppStrings.get('notifications')}: ${AppStrings.get('grantPerm')}',
       child: Material(
         color: AppColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
@@ -385,19 +478,39 @@ class _NotificationWarning extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
-            ),
-            child: Row(children: [
-              const Icon(Icons.notifications_off_rounded, color: AppColors.warning, size: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(AppStrings.get('notifDeniedDesc'),
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4)),
+              border: Border.all(
+                color: AppColors.warning.withValues(alpha: 0.3),
               ),
-              const SizedBox(width: 8),
-              Text(AppStrings.get('grantPerm'),
-                  style: const TextStyle(color: AppColors.warning, fontSize: 10, fontWeight: FontWeight.w800)),
-            ]),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.notifications_off_rounded,
+                  color: AppColors.warning,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    AppStrings.get('notifDeniedDesc'),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  AppStrings.get('grantPerm'),
+                  style: const TextStyle(
+                    color: AppColors.warning,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

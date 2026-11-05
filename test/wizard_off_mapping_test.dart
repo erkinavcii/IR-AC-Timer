@@ -64,21 +64,23 @@ void main() {
       expect(r.profileName, 'LG (Timer OFF Profile)');
     });
 
-    test('missing signalType defaults to mode (missing-off when no offPattern)',
-        () {
-      final r = resolveWizardSave({
-        'name': 'Unknown',
-        'pattern': '1, 2',
-      });
-      expect(r.kind, WizardSaveKind.missingOff);
-    });
+    test(
+      'missing signalType defaults to mode (missing-off when no offPattern)',
+      () {
+        final r = resolveWizardSave({'name': 'Unknown', 'pattern': '1, 2'});
+        expect(r.kind, WizardSaveKind.missingOff);
+      },
+    );
   });
 
   group('wizard data consistency (AcSignals.wizardSets)', () {
     test('every set uses a known signalType', () {
       for (final set in AcSignals.wizardSets) {
-        expect(['off', 'mode', 'power_toggle'], contains(set['signalType']),
-            reason: set['name']);
+        expect(
+          ['off', 'mode', 'power_toggle'],
+          contains(set['signalType']),
+          reason: set['name'],
+        );
       }
     });
 

@@ -4,8 +4,7 @@ import 'package:ir_ac_timer/utils/ir_pattern.dart';
 void main() {
   group('tryParseIrPattern', () {
     test('parses a valid comma-separated pattern, trimming whitespace', () {
-      expect(tryParseIrPattern('9000, 4500, 560,560'),
-          [9000, 4500, 560, 560]);
+      expect(tryParseIrPattern('9000, 4500, 560,560'), [9000, 4500, 560, 560]);
       expect(tryParseIrPattern('  100 ,  200  '), [100, 200]);
     });
 
@@ -30,8 +29,10 @@ void main() {
 
     test('rejects durations above the sanity cap', () {
       expect(tryParseIrPattern('9000, ${kMaxIrMarkMicros + 1}'), isNull);
-      expect(tryParseIrPattern('9000, $kMaxIrMarkMicros'),
-          [9000, kMaxIrMarkMicros]);
+      expect(tryParseIrPattern('9000, $kMaxIrMarkMicros'), [
+        9000,
+        kMaxIrMarkMicros,
+      ]);
     });
 
     test('rejects patterns longer than the max length', () {

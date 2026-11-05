@@ -18,9 +18,15 @@ void main() {
     });
 
     test('accepts a bare JSON list of profiles', () {
-      final restored = decodeProfilesBackup(jsonEncode([
-        {'name': 'Legacy', 'pattern': [100, 200]},
-      ]))!;
+      final restored =
+          decodeProfilesBackup(
+            jsonEncode([
+              {
+                'name': 'Legacy',
+                'pattern': [100, 200],
+              },
+            ]),
+          )!;
       expect(restored.single.name, 'Legacy');
       expect(restored.single.frequency, kDefaultCarrierHz);
     });
@@ -32,20 +38,45 @@ void main() {
     });
 
     test('skips invalid entries but keeps valid ones', () {
-      final restored = decodeProfilesBackup(jsonEncode([
-        {'name': '', 'pattern': [100, 200]}, // empty name
-        {'name': 'Neg', 'pattern': [100, -5]}, // invalid duration
-        {'name': 'Short', 'pattern': [100]}, // too short
-        {'name': 'Text', 'pattern': ['a', 'b']}, // not ints
-        {'name': 'Good', 'pattern': [100, 200]},
-      ]))!;
+      final restored =
+          decodeProfilesBackup(
+            jsonEncode([
+              {
+                'name': '',
+                'pattern': [100, 200],
+              }, // empty name
+              {
+                'name': 'Neg',
+                'pattern': [100, -5],
+              }, // invalid duration
+              {
+                'name': 'Short',
+                'pattern': [100],
+              }, // too short
+              {
+                'name': 'Text',
+                'pattern': ['a', 'b'],
+              }, // not ints
+              {
+                'name': 'Good',
+                'pattern': [100, 200],
+              },
+            ]),
+          )!;
       expect(restored.map((p) => p.name), ['Good']);
     });
 
     test('out-of-range frequency falls back to the default', () {
-      final restored = decodeProfilesBackup(jsonEncode([
-        {'name': 'X', 'pattern': [100, 200], 'frequency': 999999},
-      ]))!;
+      final restored =
+          decodeProfilesBackup(
+            jsonEncode([
+              {
+                'name': 'X',
+                'pattern': [100, 200],
+                'frequency': 999999,
+              },
+            ]),
+          )!;
       expect(restored.single.frequency, kDefaultCarrierHz);
     });
   });

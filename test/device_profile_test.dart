@@ -4,7 +4,10 @@ import 'package:ir_ac_timer/models/device_profile.dart';
 void main() {
   group('DeviceProfile JSON', () {
     test('round-trips name and pattern', () {
-      final original = DeviceProfile(name: 'Bedroom', pattern: [9000, 4500, 560]);
+      final original = DeviceProfile(
+        name: 'Bedroom',
+        pattern: [9000, 4500, 560],
+      );
       final restored = DeviceProfile.fromJson(original.toJson());
       expect(restored.name, 'Bedroom');
       expect(restored.pattern, [9000, 4500, 560]);
@@ -24,8 +27,11 @@ void main() {
     });
 
     test('round-trips an explicit frequency', () {
-      final original =
-          DeviceProfile(name: 'Panasonic', pattern: [1, 2], frequency: 36000);
+      final original = DeviceProfile(
+        name: 'Panasonic',
+        pattern: [1, 2],
+        frequency: 36000,
+      );
       expect(DeviceProfile.fromJson(original.toJson()).frequency, 36000);
     });
 

@@ -58,8 +58,10 @@ class TaskController extends ChangeNotifier {
 
   void startPolling() {
     refresh();
-    _statusPollTimer =
-        Timer.periodic(const Duration(seconds: 5), (_) => refresh());
+    _statusPollTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => refresh(),
+    );
   }
 
   @override
@@ -89,8 +91,11 @@ class TaskController extends ChangeNotifier {
     }
   }
 
-  Future<bool> schedule(TaskSetupData data, List<int> pattern,
-      {int frequency = kDefaultCarrierHz}) async {
+  Future<bool> schedule(
+    TaskSetupData data,
+    List<int> pattern, {
+    int frequency = kDefaultCarrierHz,
+  }) async {
     final args = <String, dynamic>{
       'mode': data.mode,
       'targetHour': data.targetHour,
@@ -120,9 +125,10 @@ class TaskController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> transmit(List<int> pattern,
-          {int frequency = kDefaultCarrierHz}) =>
-      _service.transmitIr(pattern, frequency: frequency);
+  Future<bool> transmit(
+    List<int> pattern, {
+    int frequency = kDefaultCarrierHz,
+  }) => _service.transmitIr(pattern, frequency: frequency);
 
   void _updateCountdown() {
     _countdownTimer?.cancel();
@@ -143,7 +149,10 @@ class TaskController extends ChangeNotifier {
         }
         timeRemainingStr = fmt.formatHms(Duration(milliseconds: remaining));
         countdownProgress = fmt.countdownProgress(
-            targetEpochMs: target, scheduledEpochMs: scheduled, nowEpochMs: now);
+          targetEpochMs: target,
+          scheduledEpochMs: scheduled,
+          nowEpochMs: now,
+        );
         if (!_disposed) notifyListeners();
       });
     } else if (mode == 'recurring') {
@@ -157,7 +166,8 @@ class TaskController extends ChangeNotifier {
       final int initialNext = task['nextTriggerEpochMillis'] ?? 0;
       _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         // Re-read from the task map in case the 5s poll refreshed it
-        final int curNext = activeTask?['nextTriggerEpochMillis'] ?? initialNext;
+        final int curNext =
+            activeTask?['nextTriggerEpochMillis'] ?? initialNext;
         final now = DateTime.now().millisecondsSinceEpoch;
         final remaining = curNext - now;
         if (remaining <= 0) {
@@ -167,9 +177,10 @@ class TaskController extends ChangeNotifier {
         }
         timeRemainingStr = fmt.formatHms(Duration(milliseconds: remaining));
         countdownProgress = fmt.cycleProgress(
-            nextTriggerEpochMs: curNext,
-            intervalMinutes: intervalMin,
-            nowEpochMs: now);
+          nextTriggerEpochMs: curNext,
+          intervalMinutes: intervalMin,
+          nowEpochMs: now,
+        );
         if (!_disposed) notifyListeners();
       });
     }

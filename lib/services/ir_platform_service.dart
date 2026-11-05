@@ -21,15 +21,17 @@ class AppPermissions {
 /// All platform calls go through here so the channel name and argument
 /// shapes live in exactly one place.
 class IrPlatformService {
-  static const MethodChannel _channel =
-      MethodChannel('com.example.ir_ac_timer/ir');
+  static const MethodChannel _channel = MethodChannel(
+    'com.example.ir_ac_timer/ir',
+  );
 
   Future<bool> hasIrEmitter() async =>
       await _channel.invokeMethod('hasIrEmitter') as bool? ?? false;
 
   Future<AppPermissions> checkPermissions() async {
-    final Map<dynamic, dynamic>? perms =
-        await _channel.invokeMethod('checkPermissions');
+    final Map<dynamic, dynamic>? perms = await _channel.invokeMethod(
+      'checkPermissions',
+    );
     return AppPermissions(
       exactAlarmGranted: perms?['exactAlarmGranted'] ?? false,
       batteryOptimizationIgnored: perms?['batteryOptimizationIgnored'] ?? false,
@@ -62,10 +64,14 @@ class IrPlatformService {
     return jsonDecode(taskStr) as Map<String, dynamic>;
   }
 
-  Future<bool> transmitIr(List<int> pattern,
-          {int frequency = kDefaultCarrierHz}) async =>
-      await _channel.invokeMethod(
-          'transmitIr', {'pattern': pattern, 'frequency': frequency})
+  Future<bool> transmitIr(
+    List<int> pattern, {
+    int frequency = kDefaultCarrierHz,
+  }) async =>
+      await _channel.invokeMethod('transmitIr', {
+            'pattern': pattern,
+            'frequency': frequency,
+          })
           as bool? ??
       false;
 
@@ -94,7 +100,8 @@ class IrPlatformService {
       _channel.invokeMethod('setLanguage', {'lang': lang});
 
   Future<List<dynamic>> getStats() async {
-    final String raw = await _channel.invokeMethod('getStats') as String? ?? '[]';
+    final String raw =
+        await _channel.invokeMethod('getStats') as String? ?? '[]';
     return jsonDecode(raw) as List<dynamic>;
   }
 

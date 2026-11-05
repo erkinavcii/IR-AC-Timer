@@ -15,12 +15,14 @@ export 'screens/main_screen.dart';
 // ─────────────────────────────────────────────────────────────
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: AppColors.bg,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: AppColors.bg,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   // Load the saved language before the first frame so the splash and UI
   // open in the user's chosen language.
   try {
@@ -79,8 +81,13 @@ class _MyAppState extends State<MyApp> {
         fontFamily: 'Roboto',
         snackBarTheme: SnackBarThemeData(
           backgroundColor: AppColors.card,
-          contentTextStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          contentTextStyle: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 13,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       ),

@@ -17,7 +17,8 @@ List<int>? tryParseIrPattern(String input) {
   final trimmed = input.trim();
   if (trimmed.isEmpty) return null;
   final parts = trimmed.split(',');
-  if (parts.length < kMinIrPatternLength || parts.length > kMaxIrPatternLength) {
+  if (parts.length < kMinIrPatternLength ||
+      parts.length > kMaxIrPatternLength) {
     return null;
   }
   final pattern = <int>[];
@@ -44,4 +45,3 @@ int? tryParseFrequency(String input) {
   }
   return value;
 }
-

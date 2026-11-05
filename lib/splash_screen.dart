@@ -11,7 +11,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
   late AnimationController _entranceController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
@@ -156,7 +157,11 @@ class _SplashPulsePainter extends CustomPainter {
   final double progressA;
   final double progressB;
 
-  _SplashPulsePainter({required this.color, required this.progressA, required this.progressB});
+  _SplashPulsePainter({
+    required this.color,
+    required this.progressA,
+    required this.progressB,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -167,19 +172,27 @@ class _SplashPulsePainter extends CustomPainter {
     _drawRing(canvas, center, maxRadius, progressB);
   }
 
-  void _drawRing(Canvas canvas, Offset center, double maxRadius, double progress) {
+  void _drawRing(
+    Canvas canvas,
+    Offset center,
+    double maxRadius,
+    double progress,
+  ) {
     final radius = maxRadius * (0.35 + 0.65 * progress);
     final fade = (1.0 - progress).clamp(0.0, 1.0);
 
-    final paint = Paint()
-      ..color = color.withOpacity(0.3 * fade)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0;
+    final paint =
+        Paint()
+          ..color = color.withOpacity(0.3 * fade)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.0;
 
     canvas.drawCircle(center, radius, paint);
   }
 
   @override
   bool shouldRepaint(covariant _SplashPulsePainter old) =>
-      old.progressA != progressA || old.progressB != progressB || old.color != color;
+      old.progressA != progressA ||
+      old.progressB != progressB ||
+      old.color != color;
 }

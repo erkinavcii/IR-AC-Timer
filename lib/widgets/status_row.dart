@@ -30,20 +30,53 @@ class StatusRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _statusItem(AppStrings.get('irEmitter'), hasIr ? AppStrings.get('available') : AppStrings.get('unavailable'), hasIr ? AppColors.success : AppColors.danger, null),
+          _statusItem(
+            AppStrings.get('irEmitter'),
+            hasIr ? AppStrings.get('available') : AppStrings.get('unavailable'),
+            hasIr ? AppColors.success : AppColors.danger,
+            null,
+          ),
           _statusDivider(),
-          _statusItem(AppStrings.get('exactAlarm'), exactAlarmGranted ? AppStrings.get('active') : AppStrings.get('grantPerm'), exactAlarmGranted ? AppColors.success : AppColors.warning, exactAlarmGranted ? null : onRequestExactAlarm),
+          _statusItem(
+            AppStrings.get('exactAlarm'),
+            exactAlarmGranted
+                ? AppStrings.get('active')
+                : AppStrings.get('grantPerm'),
+            exactAlarmGranted ? AppColors.success : AppColors.warning,
+            exactAlarmGranted ? null : onRequestExactAlarm,
+          ),
           _statusDivider(),
-          _statusItem(AppStrings.get('dozeBattery'), batteryOptimizationIgnored ? AppStrings.get('batteryExempt') : AppStrings.get('disablePerm'), batteryOptimizationIgnored ? AppColors.success : AppColors.warning, batteryOptimizationIgnored ? null : onRequestIgnoreBattery),
+          _statusItem(
+            AppStrings.get('dozeBattery'),
+            batteryOptimizationIgnored
+                ? AppStrings.get('batteryExempt')
+                : AppStrings.get('disablePerm'),
+            batteryOptimizationIgnored ? AppColors.success : AppColors.warning,
+            batteryOptimizationIgnored ? null : onRequestIgnoreBattery,
+          ),
         ],
       ),
     );
   }
 
-  Widget _statusItem(String label, String value, Color color, VoidCallback? onTap) {
+  Widget _statusItem(
+    String label,
+    String value,
+    Color color,
+    VoidCallback? onTap,
+  ) {
     final child = Column(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textDim, fontSize: 9, fontWeight: FontWeight.w600, letterSpacing: 0.5), textAlign: TextAlign.center),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textDim,
+            fontSize: 9,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -52,12 +85,28 @@ class StatusRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: color.withOpacity(0.3)),
           ),
-          child: Text(value, style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+          child: Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+          ),
         ),
       ],
     );
-    return Expanded(child: onTap != null ? GestureDetector(onTap: onTap, child: child) : child);
+    return Expanded(
+      child:
+          onTap != null ? GestureDetector(onTap: onTap, child: child) : child,
+    );
   }
 
-  Widget _statusDivider() => Container(width: 1, height: 32, color: AppColors.cardBorder, margin: const EdgeInsets.symmetric(horizontal: 4));
+  Widget _statusDivider() => Container(
+    width: 1,
+    height: 32,
+    color: AppColors.cardBorder,
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+  );
 }
