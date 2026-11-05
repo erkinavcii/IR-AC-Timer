@@ -41,6 +41,11 @@ class TaskController extends ChangeNotifier {
   bool hasIr = false;
   bool exactAlarmGranted = false;
   bool batteryOptimizationIgnored = false;
+  bool postNotificationsGranted = true;
+
+  /// True once the first native status check has completed, so callers can
+  /// tell "no IR emitter" apart from "not checked yet".
+  bool loaded = false;
   Map<String, dynamic>? activeTask;
   String timeRemainingStr = '';
   double countdownProgress = 0.0;
@@ -74,6 +79,8 @@ class TaskController extends ChangeNotifier {
       hasIr = ir;
       exactAlarmGranted = perms.exactAlarmGranted;
       batteryOptimizationIgnored = perms.batteryOptimizationIgnored;
+      postNotificationsGranted = perms.postNotificationsGranted;
+      loaded = true;
       activeTask = task;
       _updateCountdown();
       notifyListeners();

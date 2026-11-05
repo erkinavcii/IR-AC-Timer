@@ -106,10 +106,15 @@ class ProfileController extends ChangeNotifier {
   }
 
   /// Adds or replaces a profile by name (wizard save), then selects it.
+  /// When replacing, the existing profile's carrier frequency is kept so a
+  /// user-tuned value (e.g. 36 kHz) is not silently reset to the default.
   Future<void> upsert(String name, List<int> pattern) async {
-    final target = DeviceProfile(name: name, pattern: pattern);
     final index =
         profiles.indexWhere((p) => p.name.toLowerCase() == name.toLowerCase());
+    final frequency =
+        index != -1 ? profiles[index].frequency : kDefaultCarrierHz;
+    final target =
+        DeviceProfile(name: name, pattern: pattern, frequency: frequency);
     final updated = List<DeviceProfile>.from(profiles);
     if (index != -1) {
       updated[index] = target;

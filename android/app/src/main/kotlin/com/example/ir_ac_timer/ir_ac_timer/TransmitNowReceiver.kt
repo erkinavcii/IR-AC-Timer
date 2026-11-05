@@ -27,8 +27,9 @@ class TransmitNowReceiver : BroadcastReceiver() {
             Toast.makeText(context, R.string.widget_no_ir, Toast.LENGTH_SHORT).show()
             return
         }
-        IrTransmitter.transmitBurst(context, pattern, frequency)
-        StatsStore.record(context, "manual_widget")
+        if (IrTransmitter.transmitBurst(context, pattern, frequency)) {
+            StatsStore.record(context, "manual_widget")
+        }
     }
 
     private fun hasIrEmitter(context: Context): Boolean {

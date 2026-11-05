@@ -8,6 +8,12 @@ enum WizardSaveKind {
   /// The confirmed signal is itself an OFF code — save as-is.
   direct,
 
+  /// The confirmed signal is a power toggle (same code for ON and OFF).
+  /// It is the only power control available for these families, so it is
+  /// saved, but the user is warned that a timer fire will turn the AC ON
+  /// if it is already off.
+  toggle,
+
   /// A mode signal was confirmed and the family has a verified OFF code —
   /// save that OFF code under a renamed profile.
   mappedToOff,
@@ -29,24 +35,37 @@ class WizardSaveResolution {
   });
 }
 
-WizardSaveResolution resolveWizardSave(Map<String, String> set) {
+/// [offProfileSuffix] is appended to the family name when a mode signal is
+/// mapped to the family's OFF code (localized by the caller).
+WizardSaveResolution resolveWizardSave(
+  Map<String, String> set, {
+  String offProfileSuffix = 'Timer OFF Profile',
+}) {
   final rawName = set['name'] ?? 'Wizard Profile';
   final patternStr = set['pattern'] ?? '';
   final family = set['family'] ?? 'Unknown';
   final signalType = set['signalType'] ?? 'mode';
   final offPatternStr = set['offPattern'] ?? '';
 
-  if (signalType == 'off') {
-    return WizardSaveResolution(
-      kind: WizardSaveKind.direct,
-      profileName: rawName,
-      patternStr: patternStr,
-    );
+  switch (signalType) {
+    case 'off':
+      return WizardSaveResolution(
+        kind: WizardSaveKind.direct,
+        profileName: rawName,
+        patternStr: patternStr,
+      );
+    case 'power_toggle':
+      return WizardSaveResolution(
+        kind: WizardSaveKind.toggle,
+        profileName: rawName,
+        patternStr: patternStr,
+      );
   }
+
   if (offPatternStr.isNotEmpty) {
     return WizardSaveResolution(
       kind: WizardSaveKind.mappedToOff,
-      profileName: '$family (Zamanlayıcı Kapatma Profili)',
+      profileName: '$family ($offProfileSuffix)',
       patternStr: offPatternStr,
     );
   }

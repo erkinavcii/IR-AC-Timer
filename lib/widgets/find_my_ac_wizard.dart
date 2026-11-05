@@ -159,7 +159,7 @@ class FindMyAcCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(color: AppColors.accent.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
                               child: Text(
-                                'LG / Beko / Evrensel',
+                                set['family'] ?? '',
                                 style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.accent),
                               ),
                             ),

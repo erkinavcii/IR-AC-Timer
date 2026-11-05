@@ -43,6 +43,11 @@ class IrPlatformService {
   Future<void> requestIgnoreBatteryOptimizations() =>
       _channel.invokeMethod('requestIgnoreBatteryOptimizations');
 
+  /// Opens this app's notification settings page so the user can grant the
+  /// permission even after a permanent denial (a runtime prompt can't).
+  Future<void> openNotificationSettings() =>
+      _channel.invokeMethod('openNotificationSettings');
+
   Future<bool> openAutostartSettings() async =>
       await _channel.invokeMethod('openAutostartSettings') as bool? ?? false;
 

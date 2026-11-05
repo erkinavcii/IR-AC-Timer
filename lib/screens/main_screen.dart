@@ -63,6 +63,11 @@ class _MainScreenState extends State<MainScreen>
 
   // ── Actions ───────────────────────────────────────────────
   Future<void> _startTimer(TaskSetupData data) async {
+    if (!_taskController.loaded) await _taskController.refresh();
+    if (!_taskController.hasIr) {
+      _snack(AppStrings.get('needIrEmitter'), AppColors.danger);
+      return;
+    }
     if (!_taskController.exactAlarmGranted) {
       _snack(AppStrings.get('needExactAlarm'), AppColors.warning);
       return;
@@ -107,13 +112,12 @@ class _MainScreenState extends State<MainScreen>
       _snack(AppStrings.get('invalidPattern'), AppColors.danger);
       return;
     }
-    await _transmitWithFeedback(pattern);
+    await _transmitWithFeedback(pattern, _profileController.currentFrequency);
   }
 
-  Future<void> _transmitWithFeedback(List<int> pattern) async {
+  Future<void> _transmitWithFeedback(List<int> pattern, int frequency) async {
     try {
-      final ok = await _taskController.transmit(pattern,
-          frequency: _profileController.currentFrequency);
+      final ok = await _taskController.transmit(pattern, frequency: frequency);
       _snack(ok ? AppStrings.get('testSent') : AppStrings.get('testFailed'),
           ok ? AppColors.success : AppColors.danger);
     } catch (e) {
@@ -122,6 +126,7 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _requestExactAlarm() => _service.requestExactAlarmPermission();
+  Future<void> _openNotificationSettings() => _service.openNotificationSettings();
   Future<void> _requestIgnoreBattery() => _service.requestIgnoreBatteryOptimizations();
   Future<void> _openAutostart() async {
     final ok = await _service.openAutostartSettings();
@@ -132,11 +137,14 @@ class _MainScreenState extends State<MainScreen>
   Future<void> _testWizardSignal(String patternStr) async {
     final pattern = tryParseIrPattern(patternStr);
     if (pattern == null) return;
-    await _transmitWithFeedback(pattern);
+    // Wizard code sets are all 38 kHz; using the selected profile's carrier
+    // here would make a correct set look like it "didn't work".
+    await _transmitWithFeedback(pattern, kDefaultCarrierHz);
   }
 
   Future<void> _saveWizardResult(Map<String, String> set) async {
-    final resolution = resolveWizardSave(set);
+    final resolution = resolveWizardSave(set,
+        offProfileSuffix: AppStrings.get('wizardOffSuffix'));
 
     if (resolution.kind == WizardSaveKind.missingOff) {
       _showInfoDialog(
@@ -158,6 +166,13 @@ class _MainScreenState extends State<MainScreen>
         bodyKey: 'smartOffBody',
         buttonKey: 'smartOffBtn',
         titleColor: AppColors.success,
+      );
+    } else if (resolution.kind == WizardSaveKind.toggle) {
+      _showInfoDialog(
+        titleKey: 'toggleTitle',
+        bodyKey: 'toggleBody',
+        buttonKey: 'toggleBtn',
+        titleColor: AppColors.warning,
       );
     } else {
       _snack('${AppStrings.get("wizardSaved")} ${resolution.profileName}', AppColors.success);
@@ -224,6 +239,10 @@ class _MainScreenState extends State<MainScreen>
                     onRequestExactAlarm: _requestExactAlarm,
                     onRequestIgnoreBattery: _requestIgnoreBattery,
                   ),
+                  if (_taskController.loaded && !_taskController.postNotificationsGranted) ...[
+                    const SizedBox(height: 12),
+                    _NotificationWarning(onTap: _openNotificationSettings),
+                  ],
                   const SizedBox(height: 24),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 400),
@@ -318,6 +337,48 @@ class _MainScreenState extends State<MainScreen>
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown when notification permission is denied: without it the indefinite
+/// cycle notification — and its STOP action — never appear.
+class _NotificationWarning extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _NotificationWarning({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${AppStrings.get('notifications')}: ${AppStrings.get('grantPerm')}',
+      child: Material(
+        color: AppColors.warning.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.notifications_off_rounded, color: AppColors.warning, size: 18),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(AppStrings.get('notifDeniedDesc'),
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4)),
+              ),
+              const SizedBox(width: 8),
+              Text(AppStrings.get('grantPerm'),
+                  style: const TextStyle(color: AppColors.warning, fontSize: 10, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

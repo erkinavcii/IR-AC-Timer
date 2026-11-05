@@ -35,6 +35,9 @@ class AppStrings {
     'dozeBattery':    {'tr': 'Doze Modu',                             'en': 'Doze Mode'},
     'batteryExempt':  {'tr': 'MUAF',                                  'en': 'EXEMPT'},
     'disablePerm':    {'tr': 'KAPAT',                                 'en': 'DISABLE'},
+    'notifications':  {'tr': 'Bildirimler',                           'en': 'Notifications'},
+    'notifDeniedDesc':{'tr': 'Bildirim izni yok: sonsuz döngü bildirimi ve DURDUR butonu görünmez.', 'en': 'No notification permission: the cycle notification and its STOP button will not appear.'},
+    'needIrEmitter':  {'tr': 'Bu cihazda kızılötesi verici yok; zamanlayıcı sinyal gönderemez.', 'en': 'This device has no IR emitter; the timer cannot send signals.'},
 
     // ── Modes ──────────────────────────────────────────────
     'countdown':      {'tr': 'Geri Sayım',                            'en': 'Countdown'},
@@ -103,7 +106,7 @@ class AppStrings {
 
     // ── Find My AC Wizard ──────────────────────────────────
     'findMyAcTitle':  {'tr': '🪄 Klimamın Sinyalini Bul (Sihirbaz)',  'en': '🪄 Find My AC Signal (Wizard)'},
-    'findMyAcSub':    {'tr': 'LG / Beko / Arçelik 14 kumanda setini tek tek deneyin.', 'en': 'Test 14 code sets for LG / Beko / Arçelik one by one.'},
+    'findMyAcSub':    {'tr': 'LG, Beko, Samsung, Daikin, Vestel ve diğer markalar için 14 kumanda setini tek tek deneyin.', 'en': 'Try 14 code sets for LG, Beko, Samsung, Daikin, Vestel and more, one by one.'},
     'startWizardBtn': {'tr': 'SİNYAL SİHİRBAZINI BAŞLAT',               'en': 'START SIGNAL WIZARD'},
     'wizardInstruct': {'tr': 'Telefonunuzu klimaya doğrultun ve "Sinyali Gönder" butonuna basın. Klima tepki verene kadar hayır deyip sıradaki sete geçin.', 'en': 'Point phone at AC and tap "Transmit Signal". If no response, tap No to try next set.'},
     'wizardSetLabel': {'tr': 'Deneme Seti:',                          'en': 'Testing Set:'},
@@ -119,6 +122,10 @@ class AppStrings {
     'missingOffTitle': {'tr': '⚠️ Kapatma Sinyali Gerekli',               'en': '⚠️ Power OFF Signal Required'},
     'missingOffBody':  {'tr': 'Klimanızın marka ailesi tespit edildi, ancak doğruladığınız bu sinyal bir mod/derece veya doğrulanmamış açma/kapama sinyalidir.\n\nElimizde bu marka için henüz doğrulanmış kesin bir "Kapatma (Power OFF)" kodu bulunmuyor. Gece zamanlayıcının klimanızı güvenle kapatabilmesi için Ham IR Kodu Düzenleme ekranından veya ESP32 Sniffer üzerinden kendi kumandanızın kesin Kapatma kodunu eklemenizi öneririz.', 'en': 'Your AC brand family was detected, but the verified signal is a mode/temp or unverified toggle signal.\n\nWe do not currently have a verified Power OFF code for this brand. To ensure reliable power-off, please add your own OFF code via Raw IR Editor or ESP32 Sniffer.'},
     'missingOffBtn':   {'tr': 'Anladım',                                'en': 'Understood'},
+    'toggleTitle':     {'tr': '🔁 Aç/Kapa Sinyali Kaydedildi',           'en': '🔁 Power Toggle Saved'},
+    'toggleBody':      {'tr': 'Bu marka için aynı kod hem açar hem kapatır (toggle). Profil kaydedildi.\n\nDikkat: Zamanlayıcı tetiklendiğinde klima zaten kapalıysa bu sinyal klimayı AÇAR. Zamanlayıcıyı yalnızca klima çalışırken kurun.', 'en': 'For this brand the same code turns the AC both on and off (toggle). The profile was saved.\n\nNote: if the AC is already off when the timer fires, this signal will turn it ON. Only set a timer while the AC is running.'},
+    'toggleBtn':       {'tr': 'Anladım',                                'en': 'Got it'},
+    'wizardOffSuffix': {'tr': 'Zamanlayıcı Kapatma Profili',            'en': 'Timer OFF Profile'},
 
     // ── Feedback / snackbars ───────────────────────────────
     'timerSetOk':     {'tr': 'Zamanlayıcı başarıyla kuruldu!',        'en': 'Timer scheduled successfully!'},
@@ -146,6 +153,16 @@ class AppStrings {
     'statsHours':     {'tr': 'saat',                                  'en': 'h'},
     'statsReset':     {'tr': 'İstatistikleri Sıfırla',                'en': 'Reset Statistics'},
     'statsResetOk':   {'tr': 'İstatistikler sıfırlandı.',             'en': 'Statistics reset.'},
+
+    // ── Profile backup ─────────────────────────────────────
+    'backupExport':   {'tr': 'Dışa Aktar',                            'en': 'Export'},
+    'backupImport':   {'tr': 'İçe Aktar',                             'en': 'Import'},
+    'backupCopied':   {'tr': 'Profiller panoya kopyalandı. Güvenli bir yere yapıştırın.', 'en': 'Profiles copied to clipboard. Paste them somewhere safe.'},
+    'backupImportTitle': {'tr': 'Profilleri İçe Aktar',               'en': 'Import Profiles'},
+    'backupImportHint':  {'tr': 'Dışa aktarılan JSON metnini buraya yapıştırın', 'en': 'Paste the exported JSON here'},
+    'backupPaste':    {'tr': 'Panodan Yapıştır',                      'en': 'Paste from Clipboard'},
+    'backupImported': {'tr': 'profil içe aktarıldı.',                 'en': 'profiles imported.'},
+    'backupInvalid':  {'tr': 'Geçersiz yedek verisi.',                'en': 'Invalid backup data.'},
   };
 
   static String get(String key) => _t[key]?[_lang] ?? _t[key]?['tr'] ?? key;
