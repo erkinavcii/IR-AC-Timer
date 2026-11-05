@@ -2,6 +2,8 @@ package com.example.ir_ac_timer.ir_ac_timer
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
+import java.util.Locale
 
 /**
  * Single Source of Truth for SharedPreferences names/keys, task modes and
@@ -32,4 +34,18 @@ object AppConstants {
 
     fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /**
+     * A Context whose resources resolve to the saved in-app language (not
+     * the device locale). Background entry points — receivers, the widget,
+     * the Quick Settings tile — run without a Flutter engine, so they must
+     * read the preference natively to match what the user picked.
+     */
+    fun localizedContext(context: Context): Context {
+        val lang = prefs(context).getString(KEY_LANGUAGE, DEFAULT_LANGUAGE) ?: DEFAULT_LANGUAGE
+        val config = Configuration(context.resources.configuration).apply {
+            setLocale(Locale(lang))
+        }
+        return context.createConfigurationContext(config)
+    }
 }

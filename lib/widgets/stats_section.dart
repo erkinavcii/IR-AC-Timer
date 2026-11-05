@@ -7,12 +7,19 @@ import '../utils/countdown_format.dart';
 import '../utils/usage_stats.dart';
 
 /// Expandable "Usage Statistics" card, styled like ProfilesSection.
-/// Loads stats lazily on first expand and after a reset.
+/// Loads stats lazily on first expand, after a reset, and — while expanded —
+/// whenever [refreshSignal] fires (app resumed, a scheduled signal fired).
 class StatsSection extends StatefulWidget {
   final IrPlatformService service;
   final void Function(String message, Color color) onSnack;
+  final Listenable? refreshSignal;
 
-  const StatsSection({super.key, required this.service, required this.onSnack});
+  const StatsSection({
+    super.key,
+    required this.service,
+    required this.onSnack,
+    this.refreshSignal,
+  });
 
   @override
   State<StatsSection> createState() => _StatsSectionState();
@@ -23,8 +30,39 @@ class _StatsSectionState extends State<StatsSection> {
   UsageStatsSummary? _summary;
   bool _loading = false;
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  @override
+  void initState() {
+    super.initState();
+    widget.refreshSignal?.addListener(_onRefreshSignal);
+  }
+
+  @override
+  void didUpdateWidget(StatsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshSignal != widget.refreshSignal) {
+      oldWidget.refreshSignal?.removeListener(_onRefreshSignal);
+      widget.refreshSignal?.addListener(_onRefreshSignal);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.refreshSignal?.removeListener(_onRefreshSignal);
+    super.dispose();
+  }
+
+  void _onRefreshSignal() {
+    // Collapsed cards reload on next expand anyway; drop the cached summary
+    // so that expand fetches fresh data.
+    if (_expanded) {
+      _load(showSpinner: false);
+    } else {
+      _summary = null;
+    }
+  }
+
+  Future<void> _load({bool showSpinner = true}) async {
+    if (showSpinner) setState(() => _loading = true);
     try {
       final events = await widget.service.getStats();
       if (!mounted) return;

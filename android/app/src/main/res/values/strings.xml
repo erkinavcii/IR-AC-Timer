@@ -18,4 +18,10 @@
     <string name="widget_next">Next: %1$s</string>
     <string name="widget_next_none">—</string>
     <string name="widget_no_ir">No IR blaster on this device</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_label">AC OFF</string>
+    <string name="tile_sent">OFF signal sent</string>
+    <string name="tile_no_profile">No AC profile set up yet — open the app first</string>
+    <string name="tile_failed">Transmission failed</string>
 </resources>

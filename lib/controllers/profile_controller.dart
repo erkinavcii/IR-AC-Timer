@@ -105,6 +105,30 @@ class ProfileController extends ChangeNotifier {
     return null;
   }
 
+  /// Merges imported profiles: same-named profiles (case-insensitive) are
+  /// replaced, new ones appended. The current selection is kept when it
+  /// still exists. Returns how many profiles were imported.
+  Future<int> importProfiles(List<DeviceProfile> imported) async {
+    final updated = List<DeviceProfile>.from(profiles);
+    for (final p in imported) {
+      final i = updated.indexWhere((e) => e.name.toLowerCase() == p.name.toLowerCase());
+      if (i != -1) {
+        updated[i] = p;
+      } else {
+        updated.add(p);
+      }
+    }
+    profiles = updated;
+    await _service.saveProfiles(profiles);
+    final currentName = selectedProfile?.name;
+    final keep = profiles.firstWhere(
+      (p) => p.name == currentName,
+      orElse: () => profiles.first,
+    );
+    await select(keep);
+    return imported.length;
+  }
+
   /// Adds or replaces a profile by name (wizard save), then selects it.
   /// When replacing, the existing profile's carrier frequency is kept so a
   /// user-tuned value (e.g. 36 kHz) is not silently reset to the default.

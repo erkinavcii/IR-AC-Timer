@@ -14,4 +14,10 @@
     <string name="widget_next">Sonraki: %1$s</string>
     <string name="widget_next_none">—</string>
     <string name="widget_no_ir">Bu cihazda IR verici yok</string>
+
+    <!-- Hızlı Ayarlar kutucuğu -->
+    <string name="tile_label">AC KAPAT</string>
+    <string name="tile_sent">Kapatma sinyali gönderildi</string>
+    <string name="tile_no_profile">Henüz klima profili yok — önce uygulamayı açın</string>
+    <string name="tile_failed">Gönderim başarısız</string>
 </resources>

@@ -32,6 +32,11 @@ class _MainScreenState extends State<MainScreen>
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
+  /// Bumped when stats may have changed (app resumed, a task fired) so the
+  /// stats card can reload while it is open.
+  final ValueNotifier<int> _statsRefresh = ValueNotifier(0);
+  String? _taskFingerprint;
+
   @override
   void initState() {
     super.initState();
@@ -44,12 +49,26 @@ class _MainScreenState extends State<MainScreen>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _profileController.load();
+    _taskController.addListener(_onTaskChanged);
     _taskController.startPolling();
+  }
+
+  /// A fired task either disappears (countdown) or moves its next trigger
+  /// (cycle) — either way a new stat may exist.
+  void _onTaskChanged() {
+    final t = _taskController.activeTask;
+    final fp = t == null ? null : '${t['mode']}|${t['nextTriggerEpochMillis']}';
+    if (fp != _taskFingerprint) {
+      _taskFingerprint = fp;
+      _statsRefresh.value++;
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _taskController.removeListener(_onTaskChanged);
+    _statsRefresh.dispose();
     _profileController.dispose();
     _taskController.dispose();
     _pulseController.dispose();
@@ -58,7 +77,10 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _taskController.refresh();
+    if (state == AppLifecycleState.resumed) {
+      _taskController.refresh();
+      _statsRefresh.value++;
+    }
   }
 
   // ── Actions ───────────────────────────────────────────────
@@ -266,7 +288,7 @@ class _MainScreenState extends State<MainScreen>
                     onSnack: _snack,
                   ),
                   const SizedBox(height: 16),
-                  StatsSection(service: _service, onSnack: _snack),
+                  StatsSection(service: _service, onSnack: _snack, refreshSignal: _statsRefresh),
                   const SizedBox(height: 16),
                   if (activeTask == null) ...[
                     FindMyAcCard(

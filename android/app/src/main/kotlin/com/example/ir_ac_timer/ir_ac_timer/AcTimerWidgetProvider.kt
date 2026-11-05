@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.util.Log
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -50,18 +49,8 @@ class AcTimerWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun localizedContext(context: Context): Context {
-            val lang = AppConstants.prefs(context)
-                .getString(AppConstants.KEY_LANGUAGE, AppConstants.DEFAULT_LANGUAGE)
-                ?: AppConstants.DEFAULT_LANGUAGE
-            val config = Configuration(context.resources.configuration).apply {
-                setLocale(Locale(lang))
-            }
-            return context.createConfigurationContext(config)
-        }
-
         private fun buildViews(context: Context): RemoteViews {
-            val loc = localizedContext(context)
+            val loc = AppConstants.localizedContext(context)
             val views = RemoteViews(context.packageName, R.layout.widget_ac_timer)
             views.setTextViewText(R.id.widget_title, loc.getString(R.string.widget_title))
             views.setTextViewText(R.id.widget_off_button, loc.getString(R.string.widget_off_button))

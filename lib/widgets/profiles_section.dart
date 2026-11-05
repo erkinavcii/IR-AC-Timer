@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/profile_controller.dart';
 import '../l10n/app_strings.dart';
 import '../models/device_profile.dart';
 import '../theme/app_colors.dart';
 import '../utils/ir_pattern.dart';
+import '../utils/profile_backup.dart';
 
 /// Expandable "AC Profiles" card: profile dropdown + CRUD dialogs +
 /// raw pattern editor + test/save buttons.
@@ -148,12 +150,86 @@ class _ProfilesSectionState extends State<ProfilesSection> {
                       ),
                     ),
                   ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: _backupButton(Icons.upload_rounded, AppStrings.get('backupExport'), _exportProfiles)),
+                    const SizedBox(width: 8),
+                    Expanded(child: _backupButton(Icons.download_rounded, AppStrings.get('backupImport'), _showImportDialog)),
+                  ]),
                 ]),
               ),
             ],
           ]),
         );
       },
+    );
+  }
+
+  Widget _backupButton(IconData icon, String label, VoidCallback onPressed) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 16),
+      label: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textSecondary,
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.cardBorder),
+        ),
+        minimumSize: const Size(0, 38),
+      ),
+    );
+  }
+
+  // ── Backup ────────────────────────────────────────────────
+  Future<void> _exportProfiles() async {
+    await Clipboard.setData(ClipboardData(text: encodeProfilesBackup(_profiles.profiles)));
+    widget.onSnack(AppStrings.get('backupCopied'), AppColors.success);
+  }
+
+  void _showImportDialog() {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(AppStrings.get('backupImportTitle'), style: const TextStyle(color: AppColors.textPrimary)),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          _dialogField(controller, '', AppStrings.get('backupImportHint'), maxLines: 6),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                final data = await Clipboard.getData(Clipboard.kTextPlain);
+                if (data?.text != null) controller.text = data!.text!;
+              },
+              icon: const Icon(Icons.content_paste_rounded, size: 16),
+              label: Text(AppStrings.get('backupPaste'), style: const TextStyle(fontSize: 12)),
+              style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+            ),
+          ),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(AppStrings.get('cancel'), style: const TextStyle(color: AppColors.textSecondary))),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+            onPressed: () async {
+              final imported = decodeProfilesBackup(controller.text);
+              if (imported == null) {
+                widget.onSnack(AppStrings.get('backupInvalid'), AppColors.danger);
+                return;
+              }
+              Navigator.pop(dialogContext);
+              final count = await _profiles.importProfiles(imported);
+              widget.onSnack('$count ${AppStrings.get('backupImported')}', AppColors.success);
+            },
+            child: Text(AppStrings.get('backupImport')),
+          ),
+        ],
+      ),
     );
   }
 

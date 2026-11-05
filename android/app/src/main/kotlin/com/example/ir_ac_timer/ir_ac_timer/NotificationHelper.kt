@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import java.util.Locale
 
@@ -24,20 +23,9 @@ object NotificationHelper {
     const val CHANNEL_ID = "ir_ac_cycle_channel"
     const val NOTIFICATION_ID = 1002
 
-    /** A Context whose resources resolve to the saved in-app language. */
-    private fun localizedContext(context: Context): Context {
-        val lang = AppConstants.prefs(context)
-            .getString(AppConstants.KEY_LANGUAGE, AppConstants.DEFAULT_LANGUAGE)
-            ?: AppConstants.DEFAULT_LANGUAGE
-        val config = Configuration(context.resources.configuration).apply {
-            setLocale(Locale(lang))
-        }
-        return context.createConfigurationContext(config)
-    }
-
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val loc = localizedContext(context)
+            val loc = AppConstants.localizedContext(context)
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 loc.getString(R.string.cycle_channel_name),
@@ -54,7 +42,7 @@ object NotificationHelper {
     }
 
     fun showCycleNotification(context: Context, intervalMin: Int, nextTriggerEpoch: Long) {
-        val loc = localizedContext(context)
+        val loc = AppConstants.localizedContext(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         // Refresh the channel so its localized name/description follow a
