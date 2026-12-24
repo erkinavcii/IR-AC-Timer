@@ -46,8 +46,8 @@ class _SplashScreenState extends State<SplashScreen>
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (_, __, ___) => const MainScreen(),
-            transitionsBuilder: (_, animation, __, child) {
+            pageBuilder: (_, _, _) => const MainScreen(),
+            transitionsBuilder: (_, animation, _, child) {
               return FadeTransition(opacity: animation, child: child);
             },
             transitionDuration: const Duration(milliseconds: 600),
@@ -183,11 +183,10 @@ class _SplashPulsePainter extends CustomPainter {
     final radius = maxRadius * (0.35 + 0.65 * progress);
     final fade = (1.0 - progress).clamp(0.0, 1.0);
 
-    final paint =
-        Paint()
-          ..color = color.withValues(alpha: 0.3 * fade)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.0;
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.3 * fade)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
 
     canvas.drawCircle(center, radius, paint);
   }

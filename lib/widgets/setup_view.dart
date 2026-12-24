@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/task_controller.dart';
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
+import '../utils/countdown_format.dart';
 import 'gradient_button.dart';
 
 /// Mode tabs + countdown/alarm/cycle pickers. Owns all schedule input
@@ -38,10 +39,9 @@ class _SetupViewState extends State<SetupView> {
         mode: _selectedMode,
         targetHour: _selectedMode == 'recurring' ? _alarmHour : 0,
         targetMinute: _selectedMode == 'recurring' ? _alarmMinute : 0,
-        durationMinutes:
-            _selectedMode == 'countdown'
-                ? (_selectedHour * 60) + _selectedMinute
-                : 0,
+        durationMinutes: _selectedMode == 'countdown'
+            ? (_selectedHour * 60) + _selectedMinute
+            : 0,
         cycleIntervalMinutes: _cycleIntervalMinutes,
         cycleStartHour: _cycleHasStartTime ? _cycleStartHour : -1,
         cycleStartMinute: _cycleHasStartTime ? _cycleStartMinute : -1,
@@ -83,12 +83,11 @@ class _SetupViewState extends State<SetupView> {
         const SizedBox(height: 24),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
-          child:
-              _selectedMode == 'countdown'
-                  ? _buildCountdownPicker(key: const ValueKey('cp'))
-                  : _selectedMode == 'recurring'
-                  ? _buildAlarmPicker(key: const ValueKey('ap'))
-                  : _buildCyclePicker(key: const ValueKey('cyc')),
+          child: _selectedMode == 'countdown'
+              ? _buildCountdownPicker(key: const ValueKey('cp'))
+              : _selectedMode == 'recurring'
+              ? _buildAlarmPicker(key: const ValueKey('ap'))
+              : _buildCyclePicker(key: const ValueKey('cyc')),
         ),
         const SizedBox(height: 24),
         GradientButton(
@@ -116,12 +115,9 @@ class _SetupViewState extends State<SetupView> {
             decoration: BoxDecoration(
               color: sel ? AppColors.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(11),
-              border:
-                  sel
-                      ? Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.2),
-                      )
-                      : null,
+              border: sel
+                  ? Border.all(color: AppColors.accent.withValues(alpha: 0.2))
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -174,13 +170,13 @@ class _SetupViewState extends State<SetupView> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _presetChip('15m', 0, 15),
-            _presetChip('30m', 0, 30),
-            _presetChip('1h', 1, 0),
-            _presetChip('1.5h', 1, 30),
-            _presetChip('2h', 2, 0),
-            _presetChip('3h', 3, 0),
-            _presetChip('4h', 4, 0),
+            _presetChip(0, 15),
+            _presetChip(0, 30),
+            _presetChip(1, 0),
+            _presetChip(1, 30),
+            _presetChip(2, 0),
+            _presetChip(3, 0),
+            _presetChip(4, 0),
           ],
         ),
         const SizedBox(height: 20),
@@ -226,30 +222,35 @@ class _SetupViewState extends State<SetupView> {
     );
   }
 
-  Widget _presetChip(String label, int h, int m) {
+  Widget _presetChip(int h, int m) {
+    final label = formatShortDuration(
+      h * 60 + m,
+      hour: AppStrings.get('hourShort'),
+      minute: AppStrings.get('minuteShort'),
+      decimal: AppStrings.isTr ? ',' : '.',
+    );
     final sel = _selectedHour == h && _selectedMinute == m;
     return Semantics(
       container: true,
       button: true,
       selected: sel,
       child: GestureDetector(
-        onTap:
-            () => setState(() {
-              _selectedHour = h;
-              _selectedMinute = m;
-            }),
+        onTap: () => setState(() {
+          _selectedHour = h;
+          _selectedMinute = m;
+        }),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color:
-                sel ? AppColors.accent.withValues(alpha: 0.15) : AppColors.card,
+            color: sel
+                ? AppColors.accent.withValues(alpha: 0.15)
+                : AppColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color:
-                  sel
-                      ? AppColors.accent.withValues(alpha: 0.5)
-                      : AppColors.cardBorder,
+              color: sel
+                  ? AppColors.accent.withValues(alpha: 0.5)
+                  : AppColors.cardBorder,
             ),
           ),
           child: Text(
@@ -312,7 +313,7 @@ class _SetupViewState extends State<SetupView> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
               label,
-              style: const TextStyle(fontSize: 10, color: AppColors.textDim),
+              style: const TextStyle(fontSize: 11, color: AppColors.textDim),
             ),
           ),
         ],
@@ -400,13 +401,13 @@ class _SetupViewState extends State<SetupView> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _cycleChip('10m', 10),
-            _cycleChip('15m', 15),
-            _cycleChip('20m', 20),
-            _cycleChip('30m', 30),
-            _cycleChip('45m', 45),
-            _cycleChip('60m', 60),
-            _cycleChip('90m', 90),
+            _cycleChip(10),
+            _cycleChip(15),
+            _cycleChip(20),
+            _cycleChip(30),
+            _cycleChip(45),
+            _cycleChip(60),
+            _cycleChip(90),
           ],
         ),
         const SizedBox(height: 14),
@@ -435,10 +436,9 @@ class _SetupViewState extends State<SetupView> {
                       controller: FixedExtentScrollController(
                         initialItem: _cycleIntervalMinutes,
                       ),
-                      onSelectedItemChanged:
-                          (v) => setState(
-                            () => _cycleIntervalMinutes = v == 0 ? 1 : v,
-                          ),
+                      onSelectedItemChanged: (v) => setState(
+                        () => _cycleIntervalMinutes = v == 0 ? 1 : v,
+                      ),
                       childDelegate: ListWheelChildBuilderDelegate(
                         childCount: 121,
                         builder: (_, i) {
@@ -449,8 +449,9 @@ class _SetupViewState extends State<SetupView> {
                               '$i',
                               style: TextStyle(
                                 fontSize: s ? 22 : 16,
-                                fontWeight:
-                                    s ? FontWeight.w700 : FontWeight.w400,
+                                fontWeight: s
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
                                 color: s ? AppColors.accent : AppColors.textDim,
                               ),
                             ),
@@ -464,7 +465,7 @@ class _SetupViewState extends State<SetupView> {
                     child: Text(
                       AppStrings.get('minute'),
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: AppColors.textDim,
                       ),
                     ),
@@ -490,7 +491,7 @@ class _SetupViewState extends State<SetupView> {
                     AppStrings.get('cycleIntervalDesc'),
                     style: const TextStyle(
                       color: AppColors.textDim,
-                      fontSize: 10,
+                      fontSize: 11,
                     ),
                   ),
                 ],
@@ -524,59 +525,58 @@ class _SetupViewState extends State<SetupView> {
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          child:
-              _cycleHasStartTime
-                  ? Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Text(
-                        AppStrings.get('cycleStartDesc'),
-                        style: const TextStyle(
-                          color: AppColors.textDim,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _wheelPicker(
-                            _cycleStartHour,
-                            23,
-                            AppStrings.get('hour'),
-                            (v) => setState(() => _cycleStartHour = v),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              ':',
-                              style: TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.w200,
-                                color: AppColors.textDim,
-                              ),
-                            ),
-                          ),
-                          _wheelPicker(
-                            _cycleStartMinute,
-                            59,
-                            AppStrings.get('minute'),
-                            (v) => setState(() => _cycleStartMinute = v),
-                          ),
-                        ],
-                      ),
-                    ],
-                  )
-                  : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      AppStrings.get('cycleNoStart'),
+          child: _cycleHasStartTime
+              ? Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.get('cycleStartDesc'),
                       style: const TextStyle(
                         color: AppColors.textDim,
                         fontSize: 11,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _wheelPicker(
+                          _cycleStartHour,
+                          23,
+                          AppStrings.get('hour'),
+                          (v) => setState(() => _cycleStartHour = v),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            ':',
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w200,
+                              color: AppColors.textDim,
+                            ),
+                          ),
+                        ),
+                        _wheelPicker(
+                          _cycleStartMinute,
+                          59,
+                          AppStrings.get('minute'),
+                          (v) => setState(() => _cycleStartMinute = v),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    AppStrings.get('cycleNoStart'),
+                    style: const TextStyle(
+                      color: AppColors.textDim,
+                      fontSize: 11,
+                    ),
                   ),
+                ),
         ),
         const SizedBox(height: 20),
         // ── End Time ──
@@ -604,65 +604,65 @@ class _SetupViewState extends State<SetupView> {
         AnimatedSize(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          child:
-              _cycleHasEndTime
-                  ? Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Text(
-                        AppStrings.get('cycleEndDesc'),
-                        style: const TextStyle(
-                          color: AppColors.textDim,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _wheelPicker(
-                            _cycleEndHour,
-                            23,
-                            AppStrings.get('hour'),
-                            (v) => setState(() => _cycleEndHour = v),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              ':',
-                              style: TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.w200,
-                                color: AppColors.textDim,
-                              ),
-                            ),
-                          ),
-                          _wheelPicker(
-                            _cycleEndMinute,
-                            59,
-                            AppStrings.get('minute'),
-                            (v) => setState(() => _cycleEndMinute = v),
-                          ),
-                        ],
-                      ),
-                    ],
-                  )
-                  : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      AppStrings.get('cycleNoEnd'),
+          child: _cycleHasEndTime
+              ? Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.get('cycleEndDesc'),
                       style: const TextStyle(
                         color: AppColors.textDim,
                         fontSize: 11,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _wheelPicker(
+                          _cycleEndHour,
+                          23,
+                          AppStrings.get('hour'),
+                          (v) => setState(() => _cycleEndHour = v),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            ':',
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w200,
+                              color: AppColors.textDim,
+                            ),
+                          ),
+                        ),
+                        _wheelPicker(
+                          _cycleEndMinute,
+                          59,
+                          AppStrings.get('minute'),
+                          (v) => setState(() => _cycleEndMinute = v),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    AppStrings.get('cycleNoEnd'),
+                    style: const TextStyle(
+                      color: AppColors.textDim,
+                      fontSize: 11,
+                    ),
                   ),
+                ),
         ),
       ],
     );
   }
 
-  Widget _cycleChip(String label, int minutes) {
+  Widget _cycleChip(int minutes) {
+    final label = '$minutes ${AppStrings.get('minuteShort')}';
     final sel = _cycleIntervalMinutes == minutes;
     return Semantics(
       container: true,
@@ -674,14 +674,14 @@ class _SetupViewState extends State<SetupView> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color:
-                sel ? AppColors.accent.withValues(alpha: 0.15) : AppColors.card,
+            color: sel
+                ? AppColors.accent.withValues(alpha: 0.15)
+                : AppColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color:
-                  sel
-                      ? AppColors.accent.withValues(alpha: 0.5)
-                      : AppColors.cardBorder,
+              color: sel
+                  ? AppColors.accent.withValues(alpha: 0.5)
+                  : AppColors.cardBorder,
             ),
           ),
           child: Text(

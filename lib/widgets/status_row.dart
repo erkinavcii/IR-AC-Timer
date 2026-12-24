@@ -71,9 +71,9 @@ class StatusRow extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textDim,
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            letterSpacing: 0.2,
           ),
           textAlign: TextAlign.center,
         ),
@@ -89,7 +89,7 @@ class StatusRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: color,
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.3,
             ),
@@ -101,8 +101,9 @@ class StatusRow extends StatelessWidget {
       child: Semantics(
         container: true,
         button: onTap != null,
-        child:
-            onTap != null ? GestureDetector(onTap: onTap, child: child) : child,
+        child: onTap != null
+            ? GestureDetector(onTap: onTap, child: child)
+            : child,
       ),
     );
   }

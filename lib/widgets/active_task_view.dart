@@ -61,69 +61,67 @@ class ActiveTaskView extends StatelessWidget {
             height: 200,
             child: AnimatedBuilder(
               animation: pulseAnimation,
-              builder:
-                  (_, __) => CustomPaint(
-                    painter: GlowRingPainter(
-                      progress: progress,
-                      color: AppColors.accent,
-                      glowIntensity: 0.2 + 0.2 * pulseAnimation.value,
-                    ),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+              builder: (_, _) => CustomPaint(
+                painter: GlowRingPainter(
+                  progress: progress,
+                  color: AppColors.accent,
+                  glowIntensity: 0.2 + 0.2 * pulseAnimation.value,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        timeRemainingStr,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: mode == 'countdown' || mode == 'cycle'
+                              ? 28
+                              : 18,
+                          fontWeight: FontWeight.w300,
+                          color: AppColors.textPrimary,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      if (mode == 'countdown')
+                        Text(
+                          AppStrings.get('remaining'),
+                          style: const TextStyle(
+                            color: AppColors.textDim,
+                            fontSize: 11,
+                          ),
+                        )
+                      else if (mode == 'cycle') ...[
+                        Text(
+                          AppStrings.get('nextSignal'),
+                          style: const TextStyle(
+                            color: AppColors.textDim,
+                            fontSize: 11,
+                          ),
+                        ),
+                        if (cycleEndEpoch > 0) ...[
+                          const SizedBox(height: 4),
                           Text(
-                            timeRemainingStr,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize:
-                                  mode == 'countdown' || mode == 'cycle'
-                                      ? 28
-                                      : 18,
-                              fontWeight: FontWeight.w300,
-                              color: AppColors.textPrimary,
-                              letterSpacing: 2,
+                            '${AppStrings.get('cycleUntil')} ${formatHmFromEpoch(cycleEndEpoch)}',
+                            style: const TextStyle(
+                              color: AppColors.warning,
+                              fontSize: 11,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          if (mode == 'countdown')
-                            Text(
-                              AppStrings.get('remaining'),
-                              style: const TextStyle(
-                                color: AppColors.textDim,
-                                fontSize: 11,
-                              ),
-                            )
-                          else if (mode == 'cycle') ...[
-                            Text(
-                              AppStrings.get('nextSignal'),
-                              style: const TextStyle(
-                                color: AppColors.textDim,
-                                fontSize: 10,
-                              ),
-                            ),
-                            if (cycleEndEpoch > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                '${AppStrings.get('cycleUntil')} ${formatHmFromEpoch(cycleEndEpoch)}',
-                                style: const TextStyle(
-                                  color: AppColors.warning,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ] else if (mode == 'recurring')
-                            Text(
-                              AppStrings.get('everyDay'),
-                              style: const TextStyle(
-                                color: AppColors.textDim,
-                                fontSize: 11,
-                              ),
-                            ),
                         ],
-                      ),
-                    ),
+                      ] else if (mode == 'recurring')
+                        Text(
+                          AppStrings.get('everyDay'),
+                          style: const TextStyle(
+                            color: AppColors.textDim,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
                   ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 32),

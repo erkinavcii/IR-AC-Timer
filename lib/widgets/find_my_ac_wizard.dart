@@ -232,7 +232,7 @@ class FindMyAcCard extends StatelessWidget {
                               child: Text(
                                 set['family'] ?? '',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.accent,
                                 ),

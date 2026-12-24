@@ -93,4 +93,13 @@ void main() {
       );
     });
   });
+
+  test('formatShortDuration labels the quick-select chips', () {
+    String f(int m) =>
+        formatShortDuration(m, hour: 'sa', minute: 'dk', decimal: ',');
+    expect(f(15), '15 dk');
+    expect(f(60), '1 sa');
+    expect(f(90), '1,5 sa');
+    expect(f(240), '4 sa');
+  });
 }

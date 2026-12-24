@@ -107,11 +107,10 @@ class MainActivity : FlutterActivity() {
                     result.success(AppConstants.prefs(this).getString(AppConstants.KEY_SELECTED_PROFILE, null))
                 }
                 "getLanguage" -> {
-                    result.success(AppConstants.prefs(this)
-                        .getString(AppConstants.KEY_LANGUAGE, AppConstants.DEFAULT_LANGUAGE))
+                    result.success(AppConstants.savedLanguage(this))
                 }
                 "setLanguage" -> {
-                    val lang = call.argument<String>("lang") ?: AppConstants.DEFAULT_LANGUAGE
+                    val lang = call.argument<String>("lang") ?: AppConstants.defaultLanguage()
                     AppConstants.prefs(this)
                         .edit().putString(AppConstants.KEY_LANGUAGE, lang).apply()
                     result.success(true)

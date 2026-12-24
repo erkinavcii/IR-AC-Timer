@@ -58,6 +58,8 @@ class AppStrings {
     // ── Countdown picker ───────────────────────────────────
     'quickSelect': {'tr': 'Hızlı Seçim', 'en': 'Quick Select'},
     'customTime': {'tr': 'Özel Süre', 'en': 'Custom Time'},
+    'hourShort': {'tr': 'sa', 'en': 'h'},
+    'minuteShort': {'tr': 'dk', 'en': 'min'},
     'hour': {'tr': 'saat', 'en': 'hour'},
     'minute': {'tr': 'dakika', 'en': 'min'},
 
@@ -175,8 +177,8 @@ class AppStrings {
 
     // ── Find My AC Wizard ──────────────────────────────────
     'findMyAcTitle': {
-      'tr': '🪄 Klimamın Sinyalini Bul (Sihirbaz)',
-      'en': '🪄 Find My AC Signal (Wizard)',
+      'tr': 'Klimamın Sinyalini Bul (Sihirbaz)',
+      'en': 'Find My AC Signal (Wizard)',
     },
     'findMyAcSub': {
       'tr':
@@ -196,8 +198,8 @@ class AppStrings {
     },
     'wizardSetLabel': {'tr': 'Deneme Seti:', 'en': 'Testing Set:'},
     'wizardSend': {
-      'tr': '📡 SİNYALİ GÖNDER (TEST ET)',
-      'en': '📡 TRANSMIT SIGNAL (TEST)',
+      'tr': 'SİNYALİ GÖNDER (TEST ET)',
+      'en': 'TRANSMIT SIGNAL (TEST)',
     },
     'wizardQuestion': {
       'tr': 'Klimanız bip sesi verip tepki verdi mi?',

@@ -87,19 +87,17 @@ class ProfileController extends ChangeNotifier {
     int frequency = kDefaultCarrierHz,
   }) async {
     if (newName.isEmpty) return;
-    profiles =
-        profiles
-            .map(
-              (p) =>
-                  p.name == old.name
-                      ? DeviceProfile(
-                        name: newName,
-                        pattern: newPattern,
-                        frequency: frequency,
-                      )
-                      : p,
-            )
-            .toList();
+    profiles = profiles
+        .map(
+          (p) => p.name == old.name
+              ? DeviceProfile(
+                  name: newName,
+                  pattern: newPattern,
+                  frequency: frequency,
+                )
+              : p,
+        )
+        .toList();
     await _service.saveProfiles(profiles);
     await select(profiles.firstWhere((p) => p.name == newName));
   }
@@ -156,8 +154,9 @@ class ProfileController extends ChangeNotifier {
     final index = profiles.indexWhere(
       (p) => p.name.toLowerCase() == name.toLowerCase(),
     );
-    final frequency =
-        index != -1 ? profiles[index].frequency : kDefaultCarrierHz;
+    final frequency = index != -1
+        ? profiles[index].frequency
+        : kDefaultCarrierHz;
     final target = DeviceProfile(
       name: name,
       pattern: pattern,

@@ -223,33 +223,30 @@ class _MainScreenState extends State<MainScreen>
     if (!mounted) return;
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            backgroundColor: AppColors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            title: Text(
-              AppStrings.get(titleKey),
-              style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
-            ),
-            content: Text(
-              AppStrings.get(bodyKey),
-              style: const TextStyle(color: AppColors.textPrimary, height: 1.4),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(
-                  AppStrings.get(buttonKey),
-                  style: const TextStyle(
-                    color: AppColors.accent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          AppStrings.get(titleKey),
+          style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          AppStrings.get(bodyKey),
+          style: const TextStyle(color: AppColors.textPrimary, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              AppStrings.get(buttonKey),
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontWeight: FontWeight.bold,
               ),
-            ],
+            ),
           ),
+        ],
+      ),
     );
   }
 
@@ -314,21 +311,19 @@ class _MainScreenState extends State<MainScreen>
                     duration: const Duration(milliseconds: 400),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
-                    child:
-                        activeTask != null
-                            ? ActiveTaskView(
-                              key: const ValueKey('active'),
-                              task: activeTask,
-                              timeRemainingStr:
-                                  _taskController.timeRemainingStr,
-                              progress: _taskController.countdownProgress,
-                              pulseAnimation: _pulseAnimation,
-                              onCancel: _cancelActiveTask,
-                            )
-                            : SetupView(
-                              key: const ValueKey('setup'),
-                              onStart: _startTimer,
-                            ),
+                    child: activeTask != null
+                        ? ActiveTaskView(
+                            key: const ValueKey('active'),
+                            task: activeTask,
+                            timeRemainingStr: _taskController.timeRemainingStr,
+                            progress: _taskController.countdownProgress,
+                            pulseAnimation: _pulseAnimation,
+                            onCancel: _cancelActiveTask,
+                          )
+                        : SetupView(
+                            key: const ValueKey('setup'),
+                            onStart: _startTimer,
+                          ),
                   ),
                   const SizedBox(height: 24),
                   ProfilesSection(
@@ -366,29 +361,28 @@ class _MainScreenState extends State<MainScreen>
       children: [
         AnimatedBuilder(
           animation: _pulseAnimation,
-          builder:
-              (_, __) => Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppColors.accentGradient,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accent.withValues(
-                        alpha: 0.3 * _pulseAnimation.value,
-                      ),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                    ),
-                  ],
+          builder: (_, _) => Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: AppColors.accentGradient,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.accent.withValues(
+                    alpha: 0.3 * _pulseAnimation.value,
+                  ),
+                  blurRadius: 16,
+                  spreadRadius: 2,
                 ),
-                child: const Icon(
-                  Icons.ac_unit_rounded,
-                  color: Colors.white,
-                  size: 22,
-                ),
-              ),
+              ],
+            ),
+            child: const Icon(
+              Icons.ac_unit_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -396,8 +390,8 @@ class _MainScreenState extends State<MainScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ShaderMask(
-                shaderCallback:
-                    (bounds) => AppColors.accentGradient.createShader(bounds),
+                shaderCallback: (bounds) =>
+                    AppColors.accentGradient.createShader(bounds),
                 child: Text(
                   AppStrings.get('appTitle'),
                   style: const TextStyle(
@@ -441,9 +435,10 @@ class _MainScreenState extends State<MainScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    AppStrings.isTr ? '🇹🇷' : '🇬🇧',
-                    style: const TextStyle(fontSize: 14),
+                  const Icon(
+                    Icons.translate_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -514,7 +509,7 @@ class _NotificationWarning extends StatelessWidget {
                   AppStrings.get('grantPerm'),
                   style: const TextStyle(
                     color: AppColors.warning,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

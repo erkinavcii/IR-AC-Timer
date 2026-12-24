@@ -147,17 +147,16 @@ class _StatsSectionState extends State<StatsSection> {
             const Divider(color: AppColors.cardBorder, height: 1),
             Padding(
               padding: const EdgeInsets.all(16),
-              child:
-                  _loading
-                      ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(8),
-                          child: CircularProgressIndicator(
-                            color: AppColors.accent,
-                          ),
+              child: _loading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(8),
+                        child: CircularProgressIndicator(
+                          color: AppColors.accent,
                         ),
-                      )
-                      : _buildBody(),
+                      ),
+                    )
+                  : _buildBody(),
             ),
           ],
         ],
@@ -168,10 +167,9 @@ class _StatsSectionState extends State<StatsSection> {
   Widget _buildBody() {
     final s = _summary;
     if (s == null) return const SizedBox.shrink();
-    final lastStr =
-        s.lastTransmissionMs == null
-            ? AppStrings.get('statsNever')
-            : _formatDate(s.lastTransmissionMs!);
+    final lastStr = s.lastTransmissionMs == null
+        ? AppStrings.get('statsNever')
+        : _formatDate(s.lastTransmissionMs!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -215,7 +213,7 @@ class _StatsSectionState extends State<StatsSection> {
           AppStrings.get('statsSavedNote'),
           style: const TextStyle(
             color: AppColors.textDim,
-            fontSize: 10,
+            fontSize: 11,
             height: 1.4,
           ),
         ),
@@ -265,7 +263,7 @@ class _StatsSectionState extends State<StatsSection> {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textDim,
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
             ),

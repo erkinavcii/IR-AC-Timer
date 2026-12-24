@@ -25,7 +25,6 @@ object AppConstants {
     const val MODE_CYCLE = "cycle"
 
     const val DEFAULT_CARRIER_HZ = 38000
-    const val DEFAULT_LANGUAGE = "tr"
 
     // PendingIntent request codes — keep distinct (1002 is the notification id)
     const val REQUEST_CODE_ALARM = 1001
@@ -35,6 +34,14 @@ object AppConstants {
     fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    /** Turkish phones start in Turkish, every other language in English. */
+    fun defaultLanguage(deviceLanguage: String = Locale.getDefault().language): String =
+        if (deviceLanguage == "tr") "tr" else "en"
+
+    /** The language picked in the app, or the device-based default. */
+    fun savedLanguage(context: Context): String =
+        prefs(context).getString(KEY_LANGUAGE, null) ?: defaultLanguage()
+
     /**
      * A Context whose resources resolve to the saved in-app language (not
      * the device locale). Background entry points — receivers, the widget,
@@ -42,9 +49,8 @@ object AppConstants {
      * read the preference natively to match what the user picked.
      */
     fun localizedContext(context: Context): Context {
-        val lang = prefs(context).getString(KEY_LANGUAGE, DEFAULT_LANGUAGE) ?: DEFAULT_LANGUAGE
         val config = Configuration(context.resources.configuration).apply {
-            setLocale(Locale(lang))
+            setLocale(Locale.forLanguageTag(savedLanguage(context)))
         }
         return context.createConfigurationContext(config)
     }

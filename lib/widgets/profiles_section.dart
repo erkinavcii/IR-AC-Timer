@@ -157,17 +157,17 @@ class _ProfilesSectionState extends State<ProfilesSection> {
                                   style: const TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 13,
+                                    fontFamily: 'Roboto',
                                   ),
                                   onChanged: _profiles.select,
-                                  items:
-                                      _profiles.profiles
-                                          .map(
-                                            (p) => DropdownMenuItem(
-                                              value: p,
-                                              child: Text(p.name),
-                                            ),
-                                          )
-                                          .toList(),
+                                  items: _profiles.profiles
+                                      .map(
+                                        (p) => DropdownMenuItem(
+                                          value: p,
+                                          child: Text(p.name),
+                                        ),
+                                      )
+                                      .toList(),
                                 ),
                               ),
                             ),
@@ -350,85 +350,80 @@ class _ProfilesSectionState extends State<ProfilesSection> {
     final controller = TextEditingController();
     showDialog(
       context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            backgroundColor: AppColors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            title: Text(
-              AppStrings.get('backupImportTitle'),
-              style: const TextStyle(color: AppColors.textPrimary),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _dialogField(
-                    controller,
-                    '',
-                    AppStrings.get('backupImportHint'),
-                    maxLines: 6,
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () async {
-                        final data = await Clipboard.getData(
-                          Clipboard.kTextPlain,
-                        );
-                        if (data?.text != null) controller.text = data!.text!;
-                      },
-                      icon: const Icon(Icons.content_paste_rounded, size: 16),
-                      label: Text(
-                        AppStrings.get('backupPaste'),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.accent,
-                      ),
-                    ),
-                  ),
-                ],
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          AppStrings.get('backupImportTitle'),
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _dialogField(
+                controller,
+                '',
+                AppStrings.get('backupImportHint'),
+                maxLines: 6,
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(
-                  AppStrings.get('cancel'),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final data = await Clipboard.getData(Clipboard.kTextPlain);
+                    if (data?.text != null) controller.text = data!.text!;
+                  },
+                  icon: const Icon(Icons.content_paste_rounded, size: 16),
+                  label: Text(
+                    AppStrings.get('backupPaste'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accent,
                   ),
                 ),
-                onPressed: () async {
-                  final imported = decodeProfilesBackup(controller.text);
-                  if (imported == null) {
-                    widget.onSnack(
-                      AppStrings.get('backupInvalid'),
-                      AppColors.danger,
-                    );
-                    return;
-                  }
-                  Navigator.pop(dialogContext);
-                  final count = await _profiles.importProfiles(imported);
-                  widget.onSnack(
-                    '$count ${AppStrings.get('backupImported')}',
-                    AppColors.success,
-                  );
-                },
-                child: Text(AppStrings.get('backupImport')),
               ),
             ],
           ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(
+              AppStrings.get('cancel'),
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () async {
+              final imported = decodeProfilesBackup(controller.text);
+              if (imported == null) {
+                widget.onSnack(
+                  AppStrings.get('backupInvalid'),
+                  AppColors.danger,
+                );
+                return;
+              }
+              Navigator.pop(dialogContext);
+              final count = await _profiles.importProfiles(imported);
+              widget.onSnack(
+                '$count ${AppStrings.get('backupImported')}',
+                AppColors.success,
+              );
+            },
+            child: Text(AppStrings.get('backupImport')),
+          ),
+        ],
+      ),
     );
   }
 
@@ -469,90 +464,87 @@ class _ProfilesSectionState extends State<ProfilesSection> {
     final fc = TextEditingController(text: '$kDefaultCarrierHz');
     showDialog(
       context: context,
-      builder:
-          (_) => AlertDialog(
-            backgroundColor: AppColors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            title: Text(
-              AppStrings.get('addProfile'),
-              style: const TextStyle(color: AppColors.textPrimary),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _dialogField(
-                    nc,
-                    AppStrings.get('profileName'),
-                    AppStrings.get('profileNameHint'),
-                  ),
-                  const SizedBox(height: 12),
-                  _dialogField(
-                    cc,
-                    AppStrings.get('signalPattern'),
-                    '9000, 4500, 560...',
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 12),
-                  _dialogField(
-                    fc,
-                    AppStrings.get('frequency'),
-                    AppStrings.get('frequencyHint'),
-                    keyboardType: TextInputType.number,
-                  ),
-                ],
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          AppStrings.get('addProfile'),
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _dialogField(
+                nc,
+                AppStrings.get('profileName'),
+                AppStrings.get('profileNameHint'),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  AppStrings.get('cancel'),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
+              const SizedBox(height: 12),
+              _dialogField(
+                cc,
+                AppStrings.get('signalPattern'),
+                '9000, 4500, 560...',
+                maxLines: 3,
               ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () async {
-                  final p = tryParseIrPattern(cc.text);
-                  if (p == null) {
-                    widget.onSnack(
-                      AppStrings.get('invalidPattern'),
-                      AppColors.danger,
-                    );
-                    return;
-                  }
-                  final freq = tryParseFrequency(fc.text);
-                  if (freq == null) {
-                    widget.onSnack(
-                      AppStrings.get('invalidFrequency'),
-                      AppColors.danger,
-                    );
-                    return;
-                  }
-                  if (nc.text.trim().isEmpty) return;
-                  Navigator.pop(context);
-                  final errorKey = await _profiles.add(
-                    nc.text.trim(),
-                    p,
-                    frequency: freq,
-                  );
-                  if (errorKey != null) {
-                    widget.onSnack(AppStrings.get(errorKey), AppColors.warning);
-                  }
-                },
-                child: Text(AppStrings.get('add')),
+              const SizedBox(height: 12),
+              _dialogField(
+                fc,
+                AppStrings.get('frequency'),
+                AppStrings.get('frequencyHint'),
+                keyboardType: TextInputType.number,
               ),
             ],
           ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              AppStrings.get('cancel'),
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () async {
+              final p = tryParseIrPattern(cc.text);
+              if (p == null) {
+                widget.onSnack(
+                  AppStrings.get('invalidPattern'),
+                  AppColors.danger,
+                );
+                return;
+              }
+              final freq = tryParseFrequency(fc.text);
+              if (freq == null) {
+                widget.onSnack(
+                  AppStrings.get('invalidFrequency'),
+                  AppColors.danger,
+                );
+                return;
+              }
+              if (nc.text.trim().isEmpty) return;
+              Navigator.pop(context);
+              final errorKey = await _profiles.add(
+                nc.text.trim(),
+                p,
+                frequency: freq,
+              );
+              if (errorKey != null) {
+                widget.onSnack(AppStrings.get(errorKey), AppColors.warning);
+              }
+            },
+            child: Text(AppStrings.get('add')),
+          ),
+        ],
+      ),
     );
   }
 
@@ -564,79 +556,76 @@ class _ProfilesSectionState extends State<ProfilesSection> {
     final fc = TextEditingController(text: '${selected.frequency}');
     showDialog(
       context: context,
-      builder:
-          (_) => AlertDialog(
-            backgroundColor: AppColors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            title: Text(
-              AppStrings.get('editProfile'),
-              style: const TextStyle(color: AppColors.textPrimary),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _dialogField(nc, AppStrings.get('profileName'), ''),
-                  const SizedBox(height: 12),
-                  _dialogField(
-                    cc,
-                    AppStrings.get('signalPattern'),
-                    '',
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 12),
-                  _dialogField(
-                    fc,
-                    AppStrings.get('frequency'),
-                    AppStrings.get('frequencyHint'),
-                    keyboardType: TextInputType.number,
-                  ),
-                ],
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          AppStrings.get('editProfile'),
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _dialogField(nc, AppStrings.get('profileName'), ''),
+              const SizedBox(height: 12),
+              _dialogField(
+                cc,
+                AppStrings.get('signalPattern'),
+                '',
+                maxLines: 3,
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  AppStrings.get('cancel'),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () {
-                  final p = tryParseIrPattern(cc.text);
-                  if (p == null) {
-                    widget.onSnack(
-                      AppStrings.get('invalidPattern'),
-                      AppColors.danger,
-                    );
-                    return;
-                  }
-                  final freq = tryParseFrequency(fc.text);
-                  if (freq == null) {
-                    widget.onSnack(
-                      AppStrings.get('invalidFrequency'),
-                      AppColors.danger,
-                    );
-                    return;
-                  }
-                  if (nc.text.trim().isEmpty) return;
-                  _profiles.edit(selected, nc.text.trim(), p, frequency: freq);
-                  Navigator.pop(context);
-                },
-                child: Text(AppStrings.get('save')),
+              const SizedBox(height: 12),
+              _dialogField(
+                fc,
+                AppStrings.get('frequency'),
+                AppStrings.get('frequencyHint'),
+                keyboardType: TextInputType.number,
               ),
             ],
           ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              AppStrings.get('cancel'),
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () {
+              final p = tryParseIrPattern(cc.text);
+              if (p == null) {
+                widget.onSnack(
+                  AppStrings.get('invalidPattern'),
+                  AppColors.danger,
+                );
+                return;
+              }
+              final freq = tryParseFrequency(fc.text);
+              if (freq == null) {
+                widget.onSnack(
+                  AppStrings.get('invalidFrequency'),
+                  AppColors.danger,
+                );
+                return;
+              }
+              if (nc.text.trim().isEmpty) return;
+              _profiles.edit(selected, nc.text.trim(), p, frequency: freq);
+              Navigator.pop(context);
+            },
+            child: Text(AppStrings.get('save')),
+          ),
+        ],
+      ),
     );
   }
 

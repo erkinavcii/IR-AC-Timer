@@ -1,4 +1,4 @@
-# Handoff — IR AC Timer v1.1.0
+# Handoff — IR AC Timer v1.2.0
 
 Durum: tüm iş `main`'de. CI (format, analyze, 48 Dart testi, debug APK, Kotlin testleri) yeşil.
 
@@ -18,9 +18,9 @@ Durum: tüm iş `main`'de. CI (format, analyze, 48 Dart testi, debug APK, Kotlin
    - Yeni ikonun ana ekranda görünümü (Android 13 tema ikonu dahil)
 2. **Release anahtarı** — `android/key.properties` + keystore oluşturulmalı (git'e eklenmez). Yoksa release APK debug anahtarıyla imzalanır, Play'e yüklenemez.
 3. **applicationId değişti** — eski (`com.example...`) kurulumlar ayrı uygulama sayılır; eskisini kaldırıp yenisini kurun, profilleri önce **Dışa Aktar** ile yedekleyin.
-4. **Toolchain uyarıları** — Kotlin 1.8.22 ve AGP 8.7.0 eski; Flutter ileride desteği kesebilir (`android/settings.gradle.kts`). CI Flutter 3.44.6'ya sabitli.
+4. ~~Toolchain uyarıları~~ — v1.2.0: AGP 9.0.1, Gradle 9.1.0, Kotlin 2.3.20, Java 17 (Flutter 3.44 şablonuyla aynı).
 5. **Sihirbaz kod verisi** — `lib/data/ac_signals.dart`'taki Samsung/Vestel/Midea setlerinin doğrulanmış OFF kodu yok (`offPattern: ''`). Gerçek kumandadan alınan kodlarla doldurulmalı.
-6. **Play Store hazırlığı** — gizlilik politikası, mağaza açıklaması ve ekran görüntülerinin güncellenmesi (`docs/ss_*.png` yeni özellikleri göstermiyor).
+6. **Play Store hazırlığı** — metin ve görseller `docs/store/`, gizlilik sayfası `project-configs/IRACTimer/`. Kalan: iletişim e-postası, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` için Play beyanı, IR'li telefonda deneme.
 7. **Yol haritası** — `FUTURES.md`: stateful sıcaklık/mod zamanlama, bulut IR veritabanı, Wear OS, ESP32 köprüsü.
 
 ## Faydalı komutlar

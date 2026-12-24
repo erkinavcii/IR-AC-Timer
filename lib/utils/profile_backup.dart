@@ -64,8 +64,8 @@ DeviceProfile? _validProfile(dynamic raw) {
   final freqRaw = raw['frequency'];
   final frequency =
       freqRaw is int && freqRaw >= kMinCarrierHz && freqRaw <= kMaxCarrierHz
-          ? freqRaw
-          : kDefaultCarrierHz;
+      ? freqRaw
+      : kDefaultCarrierHz;
 
   return DeviceProfile(
     name: name.trim(),

@@ -8,6 +8,21 @@ String formatHms(Duration d) {
   return '$h:$m:$s';
 }
 
+/// Short label for a quick-select chip: "15 min", "1 h", "1.5 h".
+String formatShortDuration(
+  int minutes, {
+  required String hour,
+  required String minute,
+  String decimal = '.',
+}) {
+  if (minutes < 60) return '$minutes $minute';
+  final h = minutes / 60;
+  final text = h == h.roundToDouble()
+      ? h.toStringAsFixed(0)
+      : '$h'.replaceAll('.', decimal);
+  return '$text $hour';
+}
+
 /// Formats an epoch timestamp as "HH:mm" in local time.
 String formatHmFromEpoch(int epochMs) {
   final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
