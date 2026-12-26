@@ -102,8 +102,7 @@ class StatusRow extends StatelessWidget {
       child: Semantics(
         container: true,
         button: onTap != null,
-        child:
-            onTap != null ? PressScale(onTap: onTap, child: child) : child,
+        child: onTap != null ? PressScale(onTap: onTap, child: child) : child,
       ),
     );
   }
