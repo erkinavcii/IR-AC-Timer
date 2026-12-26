@@ -112,6 +112,15 @@ class ProfileController extends ChangeNotifier {
     return null;
   }
 
+  /// Puts a just-deleted profile back where it was and selects it.
+  Future<void> restore(DeviceProfile profile, int index) async {
+    if (profiles.any((p) => p.name == profile.name)) return;
+    profiles = List.from(profiles)
+      ..insert(index.clamp(0, profiles.length), profile);
+    await _service.saveProfiles(profiles);
+    await select(profile);
+  }
+
   /// Saves the pattern text field into the selected profile.
   /// Returns 'invalidPattern' on bad input, null on success.
   Future<String?> saveChangesToCurrent() async {

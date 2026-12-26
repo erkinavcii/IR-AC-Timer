@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/profile_controller.dart';
 import '../controllers/task_controller.dart';
@@ -14,6 +15,7 @@ import '../widgets/setup_view.dart';
 import '../widgets/stats_section.dart';
 import '../widgets/status_row.dart';
 import '../widgets/xiaomi_card.dart';
+import '../widgets/press_scale.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -83,7 +85,20 @@ class _MainScreenState extends State<MainScreen>
   }
 
   // ── Actions ───────────────────────────────────────────────
+  bool _startingTimer = false;
+
   Future<void> _startTimer(TaskSetupData data) async {
+    // A second tap while the alarm is being set must not set another one.
+    if (_startingTimer) return;
+    _startingTimer = true;
+    try {
+      await _scheduleTimer(data);
+    } finally {
+      _startingTimer = false;
+    }
+  }
+
+  Future<void> _scheduleTimer(TaskSetupData data) async {
     if (!_taskController.loaded) await _taskController.refresh();
     if (!_taskController.hasIr) {
       _snack(AppStrings.get('needIrEmitter'), AppColors.danger);
@@ -114,7 +129,10 @@ class _MainScreenState extends State<MainScreen>
           'cycle' => AppStrings.get('cycleSetOk'),
           _ => AppStrings.get('timerSetOk'),
         };
+        HapticFeedback.successNotification();
         _snack(successMsg, AppColors.success);
+      } else {
+        _snack(AppStrings.get('scheduleFailed'), AppColors.danger);
       }
     } catch (e) {
       _snack('Error: $e', AppColors.danger);
@@ -126,7 +144,10 @@ class _MainScreenState extends State<MainScreen>
       await _taskController.cancelActiveTask();
       _snack(AppStrings.get('timerCancelled'), AppColors.danger);
     } catch (e) {
+      // Silence here would leave the user believing the AC will not be
+      // switched while the alarm is still set.
       debugPrint('Cancel error: $e');
+      _snack(AppStrings.get('cancelFailed'), AppColors.danger);
     }
   }
 
@@ -142,6 +163,7 @@ class _MainScreenState extends State<MainScreen>
   Future<void> _transmitWithFeedback(List<int> pattern, int frequency) async {
     try {
       final ok = await _taskController.transmit(pattern, frequency: frequency);
+      if (ok) HapticFeedback.lightImpact();
       _snack(
         ok ? AppStrings.get('testSent') : AppStrings.get('testFailed'),
         ok ? AppColors.success : AppColors.danger,
@@ -425,7 +447,7 @@ class _MainScreenState extends State<MainScreen>
           button: true,
           label: AppStrings.get('languageToggle'),
           excludeSemantics: true,
-          child: GestureDetector(
+          child: PressScale(
             onTap: () {
               final next = AppStrings.isTr ? 'en' : 'tr';
               MyApp.langNotifier.value = next;

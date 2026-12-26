@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'press_scale.dart';
+
 class GradientButton extends StatelessWidget {
   final String label;
   final LinearGradient gradient;
@@ -19,7 +21,7 @@ class GradientButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      child: GestureDetector(
+      child: PressScale(
         onTap: onTap,
         child: Container(
           height: 54,

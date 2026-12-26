@@ -47,6 +47,27 @@ void main() {
     expect(controller.selectedProfile, isNotNull);
   });
 
+  test('a deleted profile can be put back where it was', () async {
+    service.stored = [
+      DeviceProfile(name: 'A', pattern: [1, 2]),
+      DeviceProfile(name: 'B', pattern: [3, 4]),
+      DeviceProfile(name: 'C', pattern: [5, 6]),
+    ];
+    await controller.load();
+    final b = controller.profiles[1];
+    expect(await controller.delete(b), isNull);
+    expect(controller.profiles.map((p) => p.name), ['A', 'C']);
+
+    await controller.restore(b, 1);
+    expect(controller.profiles.map((p) => p.name), ['A', 'B', 'C']);
+    expect(controller.selectedProfile!.name, 'B');
+    expect(service.stored.length, 3);
+
+    // A second tap on Undo must not add it twice.
+    await controller.restore(b, 1);
+    expect(controller.profiles.length, 3);
+  });
+
   test('load restores the previously selected profile', () async {
     service.stored = [
       DeviceProfile(name: 'A', pattern: [1, 2]),

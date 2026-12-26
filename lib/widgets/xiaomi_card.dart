@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
+import 'press_scale.dart';
 
 class XiaomiCard extends StatelessWidget {
   final VoidCallback onOpenAutostart;
@@ -51,7 +52,7 @@ class XiaomiCard extends StatelessWidget {
           Semantics(
             container: true,
             button: true,
-            child: GestureDetector(
+            child: PressScale(
               onTap: onOpenAutostart,
               child: Container(
                 height: 36,

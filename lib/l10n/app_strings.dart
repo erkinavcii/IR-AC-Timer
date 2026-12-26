@@ -287,6 +287,16 @@ class AppStrings {
       'tr': 'Bu isimde profil var.',
       'en': 'Profile name already exists.',
     },
+    'profileDeleted': {'tr': 'profil silindi.', 'en': 'profile deleted.'},
+    'undo': {'tr': 'Geri al', 'en': 'Undo'},
+    'scheduleFailed': {
+      'tr': 'Zamanlayıcı kurulamadı. Tekrar dene.',
+      'en': 'The timer could not be set. Try again.',
+    },
+    'cancelFailed': {
+      'tr': 'İptal edilemedi, zamanlama hâlâ kurulu. Tekrar dene.',
+      'en': 'Could not cancel, the timer is still set. Try again.',
+    },
     'minOneProfile': {
       'tr': 'En az bir profil olmalı.',
       'en': 'At least one profile required.',
@@ -309,6 +319,11 @@ class AppStrings {
     },
     'statsHours': {'tr': 'saat', 'en': 'h'},
     'statsReset': {'tr': 'İstatistikleri Sıfırla', 'en': 'Reset Statistics'},
+    'statsResetAsk': {
+      'tr': 'Tüm gönderim geçmişi silinir. Bu işlem geri alınamaz.',
+      'en': 'All sending history is deleted. This cannot be undone.',
+    },
+    'resetConfirm': {'tr': 'Sıfırla', 'en': 'Reset'},
     'statsResetOk': {
       'tr': 'İstatistikler sıfırlandı.',
       'en': 'Statistics reset.',

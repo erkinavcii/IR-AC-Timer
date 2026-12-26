@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_strings.dart';
 import '../data/ac_signals.dart';
+import 'press_scale.dart';
 
 class FindMyAcCard extends StatelessWidget {
   final Future<void> Function(String patternStr) onTestSignal;
@@ -83,7 +84,7 @@ class FindMyAcCard extends StatelessWidget {
           Semantics(
             container: true,
             button: true,
-            child: GestureDetector(
+            child: PressScale(
               onTap: () => _showFindMyAcWizard(context),
               child: Container(
                 width: double.infinity,
@@ -180,6 +181,8 @@ class FindMyAcCard extends StatelessWidget {
                           Icons.close_rounded,
                           color: AppColors.textSecondary,
                         ),
+                        tooltip:
+                            MaterialLocalizations.of(ctx).closeButtonTooltip,
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],

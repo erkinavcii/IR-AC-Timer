@@ -5,6 +5,7 @@ import '../services/ir_platform_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/countdown_format.dart';
 import '../utils/usage_stats.dart';
+import 'press_scale.dart';
 
 /// Expandable "Usage Statistics" card, styled like ProfilesSection.
 /// Loads stats lazily on first expand, after a reset, and — while expanded —
@@ -76,6 +77,31 @@ class _StatsSectionState extends State<StatsSection> {
   }
 
   Future<void> _reset() async {
+    // The history cannot be rebuilt, so ask once.
+    final ok = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Text(AppStrings.get('statsReset')),
+            content: Text(AppStrings.get('statsResetAsk')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(AppStrings.get('cancel')),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(AppStrings.get('resetConfirm')),
+              ),
+            ],
+          ),
+    );
+    if (ok != true) return;
     await widget.service.resetStats();
     widget.onSnack(AppStrings.get('statsResetOk'), AppColors.success);
     await _load();
@@ -101,7 +127,8 @@ class _StatsSectionState extends State<StatsSection> {
             container: true,
             button: true,
             expanded: _expanded,
-            child: GestureDetector(
+            child: PressScale(
+              pressedScale: 0.985,
               onTap: _toggle,
               child: Padding(
                 padding: const EdgeInsets.all(16),

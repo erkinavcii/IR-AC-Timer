@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
+import 'press_scale.dart';
 
 class StatusRow extends StatelessWidget {
   final bool hasIr;
@@ -102,7 +103,7 @@ class StatusRow extends StatelessWidget {
         container: true,
         button: onTap != null,
         child:
-            onTap != null ? GestureDetector(onTap: onTap, child: child) : child,
+            onTap != null ? PressScale(onTap: onTap, child: child) : child,
       ),
     );
   }

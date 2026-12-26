@@ -4,6 +4,7 @@ import '../controllers/task_controller.dart';
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'gradient_button.dart';
+import 'press_scale.dart';
 
 /// Mode tabs + countdown/alarm/cycle pickers. Owns all schedule input
 /// state and reports the final choice through [onStart].
@@ -108,7 +109,7 @@ class _SetupViewState extends State<SetupView> {
         container: true,
         button: true,
         selected: sel,
-        child: GestureDetector(
+        child: PressScale(
           onTap: () => setState(() => _selectedMode = mode),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -232,7 +233,7 @@ class _SetupViewState extends State<SetupView> {
       container: true,
       button: true,
       selected: sel,
-      child: GestureDetector(
+      child: PressScale(
         onTap:
             () => setState(() {
               _selectedHour = h;
@@ -668,7 +669,7 @@ class _SetupViewState extends State<SetupView> {
       container: true,
       button: true,
       selected: sel,
-      child: GestureDetector(
+      child: PressScale(
         onTap: () => setState(() => _cycleIntervalMinutes = minutes),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),

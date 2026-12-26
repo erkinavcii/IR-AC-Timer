@@ -7,6 +7,7 @@ import '../models/device_profile.dart';
 import '../theme/app_colors.dart';
 import '../utils/ir_pattern.dart';
 import '../utils/profile_backup.dart';
+import 'press_scale.dart';
 
 /// Expandable "AC Profiles" card: profile dropdown + CRUD dialogs +
 /// raw pattern editor + test/save buttons.
@@ -41,10 +42,27 @@ class _ProfilesSectionState extends State<ProfilesSection> {
   }
 
   Future<void> _delete(DeviceProfile profile) async {
+    final index = _profiles.profiles.indexOf(profile);
     final errorKey = await _profiles.delete(profile);
     if (errorKey != null) {
       widget.onSnack(AppStrings.get(errorKey), AppColors.warning);
+      return;
     }
+    if (!mounted) return;
+    // An IR code typed or found by trial cannot be got back any other way.
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${profile.name}: ${AppStrings.get('profileDeleted')}'),
+          duration: const Duration(seconds: 6),
+          persist: false,
+          action: SnackBarAction(
+            label: AppStrings.get('undo'),
+            onPressed: () => _profiles.restore(profile, index),
+          ),
+        ),
+      );
   }
 
   @override
@@ -66,7 +84,8 @@ class _ProfilesSectionState extends State<ProfilesSection> {
                 container: true,
                 button: true,
                 expanded: _showProfiles,
-                child: GestureDetector(
+                child: PressScale(
+                  pressedScale: 0.985,
                   onTap: () => setState(() => _showProfiles = !_showProfiles),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -445,7 +464,7 @@ class _ProfilesSectionState extends State<ProfilesSection> {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        child: GestureDetector(
+        child: PressScale(
           onTap: onTap,
           child: Container(
             margin: const EdgeInsets.only(left: 4),
