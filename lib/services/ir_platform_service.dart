@@ -99,6 +99,13 @@ class IrPlatformService {
   Future<void> setLanguage(String lang) =>
       _channel.invokeMethod('setLanguage', {'lang': lang});
 
+  /// The countdown the user started last, in minutes; 0 when there is none.
+  Future<int> getLastCountdownMinutes() async =>
+      await _channel.invokeMethod('getLastCountdownMinutes') as int? ?? 0;
+
+  Future<void> saveLastCountdownMinutes(int minutes) =>
+      _channel.invokeMethod('saveLastCountdownMinutes', {'minutes': minutes});
+
   Future<List<dynamic>> getStats() async {
     final String raw =
         await _channel.invokeMethod('getStats') as String? ?? '[]';

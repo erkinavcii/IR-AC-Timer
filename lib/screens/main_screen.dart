@@ -38,6 +38,9 @@ class _MainScreenState extends State<MainScreen>
   final ValueNotifier<int> _statsRefresh = ValueNotifier(0);
   String? _taskFingerprint;
 
+  /// The countdown started last, so tonight's timer opens on the same time.
+  int _lastCountdownMinutes = 0;
+
   @override
   void initState() {
     super.initState();
@@ -50,8 +53,28 @@ class _MainScreenState extends State<MainScreen>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _profileController.load();
+    _loadLastCountdown();
     _taskController.addListener(_onTaskChanged);
     _taskController.startPolling();
+  }
+
+  Future<void> _loadLastCountdown() async {
+    try {
+      final minutes = await _service.getLastCountdownMinutes();
+      if (!mounted || minutes <= 0) return;
+      setState(() => _lastCountdownMinutes = minutes);
+    } catch (e) {
+      debugPrint('Last countdown load failed: $e');
+    }
+  }
+
+  Future<void> _rememberCountdown(int minutes) async {
+    _lastCountdownMinutes = minutes;
+    try {
+      await _service.saveLastCountdownMinutes(minutes);
+    } catch (e) {
+      debugPrint('Last countdown save failed: $e');
+    }
   }
 
   /// A fired task either disappears (countdown) or moves its next trigger
@@ -124,6 +147,7 @@ class _MainScreenState extends State<MainScreen>
         frequency: _profileController.currentFrequency,
       );
       if (ok) {
+        if (data.mode == 'countdown') _rememberCountdown(data.durationMinutes);
         final successMsg = switch (data.mode) {
           'recurring' => AppStrings.get('alarmSetOk'),
           'cycle' => AppStrings.get('cycleSetOk'),
@@ -350,6 +374,7 @@ class _MainScreenState extends State<MainScreen>
                             : SetupView(
                               key: const ValueKey('setup'),
                               onStart: _startTimer,
+                              lastCountdownMinutes: _lastCountdownMinutes,
                             ),
                   ),
                   const SizedBox(height: 24),

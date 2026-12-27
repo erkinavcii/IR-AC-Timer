@@ -10,6 +10,7 @@ const _channel = MethodChannel('com.example.ir_ac_timer/ir');
 /// task. [hasIr] toggles whether the device reports an IR emitter.
 class _FakeNative {
   bool hasIr = true;
+  int lastCountdownMinutes = 0;
   final calls = <MethodCall>[];
 
   Future<Object?> handle(MethodCall call) async {
@@ -29,6 +30,8 @@ class _FakeNative {
         return null;
       case 'getStats':
         return '[]';
+      case 'getLastCountdownMinutes':
+        return lastCountdownMinutes;
       case 'getLanguage':
         return 'tr';
       default:
@@ -113,6 +116,55 @@ void main() {
     expect(find.text('START TIMER'), findsOneWidget);
     final setLang = native.calls.where((c) => c.method == 'setLanguage');
     expect(setLang.single.arguments, {'lang': 'en'});
+
+    await closeApp(tester);
+  });
+
+  /// The number in the middle of each wheel, hours first.
+  List<int> wheels(WidgetTester tester) => [
+    for (final w in tester.widgetList<ListWheelScrollView>(
+      find.byType(ListWheelScrollView),
+    ))
+      (w.controller! as FixedExtentScrollController).selectedItem,
+  ];
+
+  testWidgets('the countdown opens on the time started last and saves it', (
+    tester,
+  ) async {
+    native.lastCountdownMinutes = 150;
+    await openMainScreen(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    expect(wheels(tester), [2, 30]);
+
+    final start = find.text(AppStrings.get('startTimer'));
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pump();
+    await tester.pump();
+
+    final scheduled = native.calls.where((c) => c.method == 'scheduleTask');
+    expect((scheduled.single.arguments as Map)['durationMinutes'], 150);
+    final saved = native.calls.where(
+      (c) => c.method == 'saveLastCountdownMinutes',
+    );
+    expect(saved.single.arguments, {'minutes': 150});
+
+    await closeApp(tester);
+  });
+
+  testWidgets('a preset chip turns the wheels to its time', (tester) async {
+    await openMainScreen(tester);
+    expect(wheels(tester), [1, 0]);
+
+    final chip = find.text('2h');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(wheels(tester), [2, 0]);
 
     await closeApp(tester);
   });

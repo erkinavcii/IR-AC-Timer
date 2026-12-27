@@ -11,7 +11,14 @@ import 'press_scale.dart';
 class SetupView extends StatefulWidget {
   final void Function(TaskSetupData data) onStart;
 
-  const SetupView({super.key, required this.onStart});
+  /// The countdown started last; the picker opens on it. 0 when none.
+  final int lastCountdownMinutes;
+
+  const SetupView({
+    super.key,
+    required this.onStart,
+    this.lastCountdownMinutes = 0,
+  });
 
   @override
   State<SetupView> createState() => _SetupViewState();
@@ -32,6 +39,31 @@ class _SetupViewState extends State<SetupView> {
   bool _cycleHasEndTime = false;
   int _cycleEndHour = 9;
   int _cycleEndMinute = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _useLastCountdown();
+  }
+
+  /// The saved countdown arrives just after the first frame; it only replaces
+  /// the default, never a time the user already picked.
+  @override
+  void didUpdateWidget(SetupView old) {
+    super.didUpdateWidget(old);
+    if (old.lastCountdownMinutes != widget.lastCountdownMinutes &&
+        _selectedHour == 1 &&
+        _selectedMinute == 0) {
+      _useLastCountdown();
+    }
+  }
+
+  void _useLastCountdown() {
+    final minutes = widget.lastCountdownMinutes;
+    if (minutes <= 0 || minutes > 12 * 60 + 59) return;
+    _selectedHour = minutes ~/ 60;
+    _selectedMinute = minutes % 60;
+  }
 
   void _start() {
     widget.onStart(
@@ -282,33 +314,7 @@ class _SetupViewState extends State<SetupView> {
       ),
       child: Column(
         children: [
-          Expanded(
-            child: ListWheelScrollView.useDelegate(
-              itemExtent: 38,
-              perspective: 0.004,
-              diameterRatio: 1.2,
-              physics: const FixedExtentScrollPhysics(),
-              controller: FixedExtentScrollController(initialItem: val),
-              onSelectedItemChanged: onChanged,
-              childDelegate: ListWheelChildBuilderDelegate(
-                childCount: max + 1,
-                builder: (_, i) {
-                  if (i < 0 || i > max) return null;
-                  final s = i == val;
-                  return Center(
-                    child: Text(
-                      i.toString().padLeft(2, '0'),
-                      style: TextStyle(
-                        fontSize: s ? 22 : 16,
-                        fontWeight: s ? FontWeight.w700 : FontWeight.w400,
-                        color: s ? AppColors.accent : AppColors.textDim,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+          Expanded(child: _Wheel(value: val, max: max, onChanged: onChanged)),
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
@@ -428,36 +434,13 @@ class _SetupViewState extends State<SetupView> {
               child: Column(
                 children: [
                   Expanded(
-                    child: ListWheelScrollView.useDelegate(
-                      itemExtent: 38,
-                      perspective: 0.004,
-                      diameterRatio: 1.2,
-                      physics: const FixedExtentScrollPhysics(),
-                      controller: FixedExtentScrollController(
-                        initialItem: _cycleIntervalMinutes,
-                      ),
-                      onSelectedItemChanged:
-                          (v) => setState(
-                            () => _cycleIntervalMinutes = v == 0 ? 1 : v,
-                          ),
-                      childDelegate: ListWheelChildBuilderDelegate(
-                        childCount: 121,
-                        builder: (_, i) {
-                          if (i == 0) return null;
-                          final s = i == _cycleIntervalMinutes;
-                          return Center(
-                            child: Text(
-                              '$i',
-                              style: TextStyle(
-                                fontSize: s ? 22 : 16,
-                                fontWeight:
-                                    s ? FontWeight.w700 : FontWeight.w400,
-                                color: s ? AppColors.accent : AppColors.textDim,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                    child: _Wheel(
+                      value: _cycleIntervalMinutes,
+                      min: 1,
+                      max: 120,
+                      padded: false,
+                      onChanged:
+                          (v) => setState(() => _cycleIntervalMinutes = v),
                     ),
                   ),
                   Padding(
@@ -694,6 +677,96 @@ class _SetupViewState extends State<SetupView> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A number wheel that follows [value]: picking a preset chip turns the wheel
+/// to that number too, so the wheel never shows another time than the one
+/// that will be set.
+class _Wheel extends StatefulWidget {
+  final int value;
+  final int min;
+  final int max;
+  final bool padded;
+  final ValueChanged<int> onChanged;
+
+  const _Wheel({
+    required this.value,
+    required this.max,
+    required this.onChanged,
+    this.min = 0,
+    this.padded = true,
+  });
+
+  @override
+  State<_Wheel> createState() => _WheelState();
+}
+
+class _WheelState extends State<_Wheel> {
+  late final FixedExtentScrollController _controller =
+      FixedExtentScrollController(initialItem: widget.value - widget.min);
+
+  /// True while the wheel turns by itself: the numbers it passes on the way
+  /// are not a choice of the user.
+  bool _following = false;
+
+  @override
+  void didUpdateWidget(_Wheel old) {
+    super.didUpdateWidget(old);
+    final target = widget.value - widget.min;
+    if (old.value == widget.value ||
+        !_controller.hasClients ||
+        _controller.selectedItem == target) {
+      return;
+    }
+    _following = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted && _controller.hasClients) {
+        await _controller.animateToItem(
+          target,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      _following = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListWheelScrollView.useDelegate(
+      itemExtent: 38,
+      perspective: 0.004,
+      diameterRatio: 1.2,
+      physics: const FixedExtentScrollPhysics(),
+      controller: _controller,
+      onSelectedItemChanged: (i) {
+        if (!_following) widget.onChanged(i + widget.min);
+      },
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: widget.max - widget.min + 1,
+        builder: (_, i) {
+          final n = i + widget.min;
+          final selected = n == widget.value;
+          return Center(
+            child: Text(
+              widget.padded ? n.toString().padLeft(2, '0') : '$n',
+              style: TextStyle(
+                fontSize: selected ? 22 : 16,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: selected ? AppColors.accent : AppColors.textDim,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

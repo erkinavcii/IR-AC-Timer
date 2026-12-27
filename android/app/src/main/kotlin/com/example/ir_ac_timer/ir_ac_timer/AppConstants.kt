@@ -19,6 +19,7 @@ object AppConstants {
     const val KEY_SELECTED_PROFILE = "selected_profile_name"
     const val KEY_LANGUAGE = "app_language"
     const val KEY_STATS_EVENTS = "stats_events"
+    const val KEY_LAST_COUNTDOWN_MINUTES = "last_countdown_minutes"
 
     const val MODE_COUNTDOWN = "countdown"
     const val MODE_RECURRING = "recurring"

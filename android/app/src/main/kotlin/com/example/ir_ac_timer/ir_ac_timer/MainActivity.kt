@@ -116,6 +116,16 @@ class MainActivity : FlutterActivity() {
                         .edit().putString(AppConstants.KEY_LANGUAGE, lang).apply()
                     result.success(true)
                 }
+                "getLastCountdownMinutes" -> {
+                    result.success(AppConstants.prefs(this)
+                        .getInt(AppConstants.KEY_LAST_COUNTDOWN_MINUTES, 0))
+                }
+                "saveLastCountdownMinutes" -> {
+                    val minutes = call.argument<Int>("minutes") ?: 0
+                    AppConstants.prefs(this)
+                        .edit().putInt(AppConstants.KEY_LAST_COUNTDOWN_MINUTES, minutes).apply()
+                    result.success(true)
+                }
                 "getStats" -> {
                     result.success(StatsStore.getRaw(this))
                 }
